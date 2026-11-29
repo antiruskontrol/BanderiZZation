@@ -1,0 +1,1445 @@
+<!--
+Project: Retro Tennis 80-х
+File: retro_tennis_v1.3.8.html
+Date: 2026-11-14
+Developer: Марко Оцтович Афтіпа, Київ, Україна, 2026
+Studio: © АртВеб студія Чагарники і Чорнобривці
+Version: 1.3.8 (Smooth Paddle Resize from center, Double 80% + 2s Fade + Timer,
+        HUD under all objects, Rounded corners, Polyphonic audio,
+        Laser Cannon visual & sounds, Spin Sliders, 2P, Best-of-3)
+-->
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<title>Retro Tennis 80-х — v1.3.8</title>
+<style>
+  * { box-sizing: border-box; }
+  body, html {
+    margin: 0; padding: 0; background: #000; min-height: 100vh;
+    font-family: monospace; color: #00ff00; overflow-x: hidden;
+  }
+  body {
+    display: flex; flex-direction: column; align-items: center; padding: 8px;
+  }
+  #topbar {
+    width: 800px; max-width: 100%;
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 6px; padding: 4px 10px;
+    border: 1px solid #00ff00; background: rgba(10,10,10,0.9); font-size: 12px;
+  }
+  #topbar .title { font-weight: bold; letter-spacing: 2px; }
+  #topbar .version { opacity: 0.5; }
+
+  #controls {
+    width: 800px; max-width: 100%;
+    display: flex; flex-wrap: wrap; gap: 12px;
+    align-items: center; justify-content: center;
+    padding: 8px 14px;
+    border: 1px solid #00ff00;
+    background: rgba(10,10,10,0.95);
+    font-size: 12px; margin-bottom: 6px;
+  }
+  .control-group { display: flex; align-items: center; gap: 6px; }
+  input[type="range"]:not(.tune-slider) { cursor: pointer; width: 90px; }
+  select {
+    background: #000; color: inherit; border: 1px solid currentColor;
+    padding: 2px 4px; font-family: inherit; font-size: 11px;
+  }
+  select:disabled { opacity: 0.4; }
+
+  #scoreboard {
+    width: 800px; max-width: 100%;
+    display: flex; justify-content: space-between; align-items: baseline;
+    padding: 4px 10px; margin-bottom: 4px;
+  }
+  #score { font-size: 26px; font-weight: bold; letter-spacing: 4px; color: #ffee00; }
+  #statusLine { font-size: 12px; opacity: 0.75; text-align: right; }
+
+  #game-area {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    justify-content: center;
+    max-width: 100%;
+  }
+
+  canvas {
+    display: block; background: #000;
+    border: 2px solid #ff00dd;
+    box-shadow: 0 0 20px rgba(255,0,221,0.3);
+    max-width: 100%;
+    border-radius: 12px;
+    overflow: hidden;
+  }
+
+  /* ====== ВЕРТИКАЛЬНА ПАНЕЛЬ ТЮНІНГУ ====== */
+  #tuning-panel {
+    display: flex;
+    flex-direction: column;
+    padding: 8px;
+    border: 1px solid #00ff00;
+    background: rgba(10,10,10,0.95);
+    font-family: monospace;
+  }
+  #tuning-panel h4 {
+    margin: 0 0 8px;
+    text-align: center;
+    font-size: 10px;
+    color: #ffee00;
+    letter-spacing: 1px;
+    font-weight: bold;
+  }
+  .tune-sliders {
+    display: flex;
+    gap: 10px;
+    flex: 1;
+  }
+  .tune-group {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+  }
+  .tune-label {
+    font-size: 10px;
+    color: #00ff55;
+    letter-spacing: 1px;
+    writing-mode: vertical-rl;
+  }
+  .tune-slider {
+    -webkit-appearance: slider-vertical;
+    appearance: slider-vertical;
+    writing-mode: vertical-lr;
+    direction: rtl;
+    width: 14px;
+    height: 200px;
+    cursor: pointer;
+    padding: 0;
+    margin: 0;
+    accent-color: #00ff88;
+  }
+  .tune-val {
+    font-size: 9px;
+    opacity: 0.75;
+    color: #ffee00;
+    min-width: 38px;
+    text-align: center;
+  }
+
+  #menu {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.94); z-index: 100;
+    display: flex; align-items: center; justify-content: center;
+    padding: 20px; overflow-y: auto;
+  }
+  #menu.hidden { display: none; }
+  .menu-content {
+    max-width: 780px; width: 100%; padding: 24px;
+    border: 2px solid #00ff55; background: #050505;
+    box-shadow: 0 0 40px rgba(0,255,85,0.3);
+    border-radius: 8px;
+  }
+  .menu-content h1 {
+    margin: 0 0 4px; text-align: center; letter-spacing: 6px;
+    color: #ffee00; font-size: 28px;
+  }
+  .menu-content .version {
+    text-align: center; margin: 0 0 18px;
+    opacity: 0.5; font-size: 12px;
+  }
+  .menu-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 14px; margin-bottom: 18px;
+  }
+  .menu-grid section {
+    padding: 10px 12px; border: 1px solid #00ff55;
+    background: rgba(0,255,85,0.04);
+    border-radius: 6px;
+  }
+  .menu-grid h3 {
+    margin: 0 0 8px; font-size: 13px;
+    color: #ffee00; letter-spacing: 1px;
+  }
+  .menu-grid p { margin: 4px 0; font-size: 12px; line-height: 1.5; }
+  .mode-btn {
+    background: #000; color: #00ff55;
+    border: 1px solid #00ff55; padding: 6px 14px;
+    font-family: inherit; font-size: 12px;
+    cursor: pointer; margin-right: 6px; margin-bottom: 4px;
+    border-radius: 4px;
+  }
+  .mode-btn.active { background: #00ff55; color: #000; font-weight: bold; }
+  .mode-btn:hover { background: #00ff55; color: #000; }
+  #startBtn {
+    display: block; margin: 0 auto;
+    padding: 12px 40px; background: #ffee00; color: #000;
+    border: none; font-family: inherit; font-size: 16px;
+    font-weight: bold; letter-spacing: 4px; cursor: pointer;
+    border-radius: 6px;
+  }
+  #startBtn:hover { background: #fff; }
+</style>
+</head>
+<body>
+
+<div id="topbar">
+  <span class="title">RETRO TENNIS 80-х</span>
+  <span class="version">v1.3.8 · Bonus Edition</span>
+</div>
+
+<div id="controls">
+  <div class="control-group">
+    <label for="aiPreset">Стиль:</label>
+    <select id="aiPreset">
+      <option value="defender">Захисник</option>
+      <option value="aggressor">Агресор</option>
+      <option value="chaos">Хаотик</option>
+    </select>
+  </div>
+  <div class="control-group">
+    <label for="aiSlider">Складність:</label>
+    <input type="range" id="aiSlider" min="1" max="10" step="1" value="5">
+    <span id="aiValue">5</span>
+  </div>
+  <div class="control-group">
+    <label for="hueSlider">Колір:</label>
+    <input type="range" id="hueSlider" min="0" max="360" value="0">
+    <span id="hueValue">0°</span>
+  </div>
+  <div class="control-group">
+    <label><input type="checkbox" id="muteChk" checked> Звук</label>
+  </div>
+  <div class="control-group" id="ammoDisplay">
+    P1: <b id="p1Ammo">0</b> · P2: <b id="p2Ammo">0</b>
+  </div>
+</div>
+
+<div id="scoreboard">
+  <div id="score">0 : 0</div>
+  <div id="statusLine">Сет 1 · Сети 0–0 · Подача: Ви</div>
+</div>
+
+<div id="game-area">
+  <canvas id="game"></canvas>
+  <div id="tuning-panel">
+    <h4>ПІДКРУТКА</h4>
+    <div class="tune-sliders">
+      <div class="tune-group">
+        <span class="tune-label">Дуга</span>
+        <input type="range" class="tune-slider" id="spinRot" min="0.001" max="0.010" step="0.0005" value="0.004">
+        <span class="tune-val" id="spinRotVal">0.004</span>
+      </div>
+      <div class="tune-group">
+        <span class="tune-label">Згас</span>
+        <input type="range" class="tune-slider" id="spinDecay" min="0.88" max="0.99" step="0.005" value="0.94">
+        <span class="tune-val" id="spinDecayVal">0.940</span>
+      </div>
+      <div class="tune-group">
+        <span class="tune-label">Край</span>
+        <input type="range" class="tune-slider" id="spinHitOffset" min="0" max="4" step="0.1" value="2.0">
+        <span class="tune-val" id="spinHitOffsetVal">2.0</span>
+      </div>
+      <div class="tune-group">
+        <span class="tune-label">Рух</span>
+        <input type="range" class="tune-slider" id="spinHitVelocity" min="0" max="1" step="0.05" value="0.4">
+        <span class="tune-val" id="spinHitVelocityVal">0.40</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="menu">
+  <div class="menu-content">
+    <h1>RETRO TENNIS 80-х</h1>
+    <p class="version">v1.3.8 · Bonus Edition · © АртВеб студія Чагарники і Чорнобривці</p>
+    <div class="menu-grid">
+      <section>
+        <h3>Режим</h3>
+        <button class="mode-btn active" data-mode="1p">1 гравець</button>
+        <button class="mode-btn" data-mode="2p">2 гравці</button>
+        <div id="menuAIControls" style="margin-top:12px; display:flex; flex-direction:column; gap:6px;">
+          <div style="display:flex; align-items:center; gap:6px;">
+            <label for="menuAiPreset" style="min-width:70px;">Стиль:</label>
+            <select id="menuAiPreset" style="flex:1;">
+              <option value="defender">Захисник</option>
+              <option value="aggressor">Агресор</option>
+              <option value="chaos">Хаотик</option>
+            </select>
+          </div>
+          <div style="display:flex; align-items:center; gap:6px;">
+            <label for="menuAiSlider" style="min-width:70px;">Складність:</label>
+            <input type="range" id="menuAiSlider" min="1" max="10" step="1" value="5" style="flex:1;">
+            <span id="menuAiValue" style="min-width:20px; text-align:right;">5</span>
+          </div>
+        </div>
+      </section>
+      <section>
+        <h3>Керування</h3>
+        <p><b>P1:</b> W/S — рух · Alt — постріл</p>
+        <p><b>P2:</b> ↑/↓ — рух · Shift — постріл</p>
+        <p><b>Пауза:</b> Space · <b>Меню:</b> Esc</p>
+      </section>
+      <section>
+        <h3>Бонуси</h3>
+        <p><b>[L]</b> Довга ракетка · <b>[D]</b> Подвійна</p>
+        <p><b>[S]</b> Сповільнення · <b>[F]</b> Прискорення</p>
+        <p><b>[3]</b> Потроєння м'яча · <b>[W]</b> 3 постріли</p>
+      </section>
+      <section>
+        <h3>Постріли</h3>
+        <p><span style="color:#ff5533">▮</span> Підпал — м'яч летить швидше (не дає очко)</p>
+        <p><span style="color:#aa55ff">▮</span> Блок — +1 очко тому, хто заблокував</p>
+      </section>
+      <section>
+        <h3>Матч</h3>
+        <p>До 7 очок, best-of-3 сети.</p>
+        <p>При 6-6 у третьому сеті — вирішальне очко.</p>
+        <p>Подача змінюється кожні 2 очки.</p>
+      </section>
+      <section>
+        <h3>Підкрутка</h3>
+        <p>Бийте краєм ракетки або рухайте нею в момент удару — м'яч піде по дузі.</p>
+        <p>Тонке налаштування — повзунки праворуч від поля.</p>
+      </section>
+    </div>
+    <button id="startBtn">ПОЧАТИ (Enter)</button>
+  </div>
+</div>
+
+<script>
+'use strict';
+
+// ============================================================
+// КОНСТАНТИ
+// ============================================================
+const WIDTH = 800;
+const HEIGHT = 540;
+const PADDLE_WIDTH = 12;
+const BASE_PADDLE_HEIGHT = 90;
+const BALL_SIZE = 12;
+const POINTS_TO_WIN_SET = 7;
+const SETS_TO_WIN_MATCH = 2;
+const SERVE_SWAP_EVERY = 2;
+const ACCEL = 0.85;
+const FRICTION = 0.88;
+const MAX_SPEED = 9;
+const STEP = 1 / 60;
+const MAX_FRAME = 0.1;
+
+const MAX_SPIN = 6;
+const DOUBLE_FADE_FRAMES = 120; // 2 секунди
+
+const AI_PRESETS = {
+  defender:  { deadZone: 22, aiAccel: 0.22, aiMaxSpeed: 2.0, shootChance: 0.15, jitter: 0 },
+  aggressor: { deadZone: 10, aiAccel: 0.32, aiMaxSpeed: 2.4, shootChance: 0.60, jitter: 0 },
+  chaos:     { deadZone: 16, aiAccel: 0.28, aiMaxSpeed: 2.2, shootChance: 0.35, jitter: 0.30 }
+};
+
+// ============================================================
+// СТАН
+// ============================================================
+let gameState = 'MENU';
+let announcement = { text: '', timer: 0, color: '#ffee00' };
+
+const match = {
+  mode: '1p',
+  p1Sets: 0, p2Sets: 0,
+  setScore: { p1: 0, p2: 0 },
+  server: 'p1',
+  serveSwapCounter: 0,
+  setNumber: 1,
+  setEndTimer: 0,
+  winner: null
+};
+
+const settings = {
+  mode: '1p', aiPreset: 'defender', aiLevel: 5, hue: 0, muted: false,
+  spinRot: 0.004, spinDecay: 0.94,
+  spinHitOffset: 2.0, spinHitVelocity: 0.4
+};
+
+const paddles = {
+  p1: { x: 30, y: HEIGHT / 2 - BASE_PADDLE_HEIGHT / 2, vy: 0, h: BASE_PADDLE_HEIGHT,
+        longTimer: 0, doubleTimer: 0, doubleFadeTimer: 0,
+        ammo: 0, laserCooldown: 0 },
+  p2: { x: WIDTH - 30 - PADDLE_WIDTH, y: HEIGHT / 2 - BASE_PADDLE_HEIGHT / 2, vy: 0, h: BASE_PADDLE_HEIGHT,
+        longTimer: 0, doubleTimer: 0, doubleFadeTimer: 0,
+        ammo: 0, laserCooldown: 0 }
+};
+
+let balls = [];
+let lasers = [];
+let bonuses = [];
+let particles = [];
+let bonusSpawnTimer = 240;
+let lastHitter = 'p1';
+let aiShootTimer = 60;
+
+const shake = { x: 0, y: 0, timer: 0, duration: 0, intensity: 0 };
+
+const keys = {
+  p1: { up: false, down: false },
+  p2: { up: false, down: false }
+};
+
+// ============================================================
+// DOM
+// ============================================================
+const canvas = document.getElementById('game');
+const ctx = canvas.getContext('2d');
+const dpr = window.devicePixelRatio || 1;
+canvas.width = WIDTH * dpr;
+canvas.height = HEIGHT * dpr;
+canvas.style.width = WIDTH + 'px';
+canvas.style.height = HEIGHT + 'px';
+ctx.scale(dpr, dpr);
+
+const menuEl = document.getElementById('menu');
+const startBtn = document.getElementById('startBtn');
+const aiPresetEl = document.getElementById('aiPreset');
+const aiSliderEl = document.getElementById('aiSlider');
+const aiValueEl = document.getElementById('aiValue');
+const menuAiPresetEl = document.getElementById('menuAiPreset');
+const menuAiSliderEl = document.getElementById('menuAiSlider');
+const menuAiValueEl = document.getElementById('menuAiValue');
+const hueSliderEl = document.getElementById('hueSlider');
+const hueValueEl = document.getElementById('hueValue');
+const muteChkEl = document.getElementById('muteChk');
+const scoreEl = document.getElementById('score');
+const statusEl = document.getElementById('statusLine');
+const p1AmmoEl = document.getElementById('p1Ammo');
+const p2AmmoEl = document.getElementById('p2Ammo');
+
+const spinRotEl = document.getElementById('spinRot');
+const spinRotValEl = document.getElementById('spinRotVal');
+const spinDecayEl = document.getElementById('spinDecay');
+const spinDecayValEl = document.getElementById('spinDecayVal');
+const spinHitOffsetEl = document.getElementById('spinHitOffset');
+const spinHitOffsetValEl = document.getElementById('spinHitOffsetVal');
+const spinHitVelocityEl = document.getElementById('spinHitVelocity');
+const spinHitVelocityValEl = document.getElementById('spinHitVelocityVal');
+
+// ============================================================
+// КОЛІР
+// ============================================================
+const BASE_HUES = { leftPaddle: 120, rightPaddle: 185, ball: 55, border: 295, ui: 140 };
+let colors = {
+  leftPaddle: '#00ff00', rightPaddle: '#00eeff',
+  ball: '#ffee00', border: '#ff00dd', ui: '#00ff55'
+};
+
+function hslToHex(h, s, l) {
+  h = (h % 360 + 360) % 360;
+  l /= 100;
+  const a = s * Math.min(l, 1 - l) / 100;
+  const f = n => {
+    const k = (n + h / 30) % 12;
+    const c = l - a * Math.max(Math.min(k - 3, 9 - k, 1), -1);
+    return Math.round(255 * c).toString(16).padStart(2, '0');
+  };
+  return `#${f(0)}${f(8)}${f(4)}`.toUpperCase();
+}
+
+function updateColors(shift) {
+  settings.hue = shift;
+  hueValueEl.textContent = shift + '°';
+  colors.leftPaddle  = hslToHex(BASE_HUES.leftPaddle  + shift, 100, 50);
+  colors.rightPaddle = hslToHex(BASE_HUES.rightPaddle + shift, 100, 50);
+  colors.ball        = hslToHex(BASE_HUES.ball        + shift, 100, 55);
+  colors.border      = hslToHex(BASE_HUES.border      + shift, 100, 50);
+  colors.ui          = hslToHex(BASE_HUES.ui          + shift, 100, 50);
+  document.body.style.color = colors.ui;
+  canvas.style.borderColor = colors.border;
+  canvas.style.boxShadow = `0 0 20px ${colors.border}55`;
+  scoreEl.style.color = colors.ball;
+  aiSliderEl.style.accentColor = colors.leftPaddle;
+  menuAiSliderEl.style.accentColor = colors.leftPaddle;
+  hueSliderEl.style.accentColor = colors.rightPaddle;
+}
+
+// ============================================================
+// ЗБЕРЕЖЕННЯ
+// ============================================================
+const STORAGE_KEY = 'retrotennis.settings.v1.3';
+function loadSettings() {
+  try {
+    const s = JSON.parse(localStorage.getItem(STORAGE_KEY));
+    if (s) Object.assign(settings, s);
+  } catch (e) {}
+}
+function saveSettings() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(settings)); } catch (e) {}
+}
+
+// ============================================================
+// АУДІО (Поліфонічний)
+// ============================================================
+const AudioCtx = window.AudioContext || window.webkitAudioContext;
+const audioCtx = new AudioCtx();
+function unlockAudio() { if (audioCtx.state === 'suspended') audioCtx.resume(); }
+function beep(freq, dur = 0.08, type = 'square', vol = 0.14) {
+  if (settings.muted) return;
+  if (audioCtx.state === 'suspended') return;
+  
+  const gain = audioCtx.createGain();
+  gain.connect(audioCtx.destination);
+  gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+  gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+
+  const osc1 = audioCtx.createOscillator();
+  osc1.type = type;
+  osc1.frequency.value = freq;
+  osc1.connect(gain);
+  osc1.start(); osc1.stop(audioCtx.currentTime + dur);
+
+  const osc2 = audioCtx.createOscillator();
+  osc2.type = 'triangle';
+  osc2.frequency.value = freq * 1.5;
+  osc2.connect(gain);
+  osc2.start(); osc2.stop(audioCtx.currentTime + dur);
+}
+
+// ============================================================
+// УТИЛІТИ
+// ============================================================
+function playerName(who) {
+  if (match.mode === '1p') return who === 'p1' ? 'Ви' : 'Бот';
+  return who === 'p1' ? 'P1' : 'P2';
+}
+
+function announce(text, timer = 90, color = null) {
+  announcement.text = text;
+  announcement.timer = timer;
+  announcement.color = color || colors.ball;
+}
+
+function shakeScreen(intensity, duration) {
+  shake.intensity = intensity;
+  shake.duration = duration;
+  shake.timer = duration;
+}
+
+// ============================================================
+// М'ЯЧІ
+// ============================================================
+function createBall(servingLeft = true, x = WIDTH / 2, y = HEIGHT / 2) {
+  const angle = (Math.random() * Math.PI / 3) - Math.PI / 6;
+  const speed = 5;
+  return {
+    x, y,
+    vx: servingLeft ? Math.cos(angle) * speed : -Math.cos(angle) * speed,
+    vy: Math.sin(angle) * speed,
+    speed, speedMod: 1.0, modTimer: 0,
+    spin: 0,
+    trail: []
+  };
+}
+
+function getPaddleRects(key) {
+  const p = paddles[key];
+  const rects = [{ x: p.x, y: p.y, w: PADDLE_WIDTH, h: p.h, alpha: 1, isDouble: false, fadeRatio: 1 }];
+  if (p.doubleTimer > 0) {
+    const mirrorY = HEIGHT - p.y - p.h;
+    const offsetX = key === 'p1' ? 22 : -22;
+    rects.push({ x: p.x + offsetX, y: mirrorY, w: PADDLE_WIDTH, h: p.h, alpha: 0.8, isDouble: true, fadeRatio: 1 });
+  } else if (p.doubleFadeTimer > 0) {
+    const alpha = 0.8 * (p.doubleFadeTimer / DOUBLE_FADE_FRAMES);
+    const mirrorY = HEIGHT - p.y - p.h;
+    const offsetX = key === 'p1' ? 22 : -22;
+    rects.push({ x: p.x + offsetX, y: mirrorY, w: PADDLE_WIDTH, h: p.h, alpha, isDouble: true, fadeRatio: p.doubleFadeTimer / DOUBLE_FADE_FRAMES });
+  }
+  return rects;
+}
+
+function rectsOverlapBall(r, b) {
+  return b.x + BALL_SIZE / 2 >= r.x && b.x - BALL_SIZE / 2 <= r.x + r.w &&
+         b.y + BALL_SIZE / 2 >= r.y && b.y - BALL_SIZE / 2 <= r.y + r.h;
+}
+
+function applySpinPhysics(b) {
+  if (Math.abs(b.spin) > 0.05) {
+    const angle = b.spin * settings.spinRot;
+    const cos = Math.cos(angle);
+    const sin = Math.sin(angle);
+    const vx = b.vx * cos - b.vy * sin;
+    const vy = b.vx * sin + b.vy * cos;
+    b.vx = vx;
+    b.vy = vy;
+  }
+  b.spin *= settings.spinDecay;
+  if (Math.abs(b.spin) < 0.01) b.spin = 0;
+}
+
+function updateBalls() {
+  const p1Rects = getPaddleRects('p1');
+  const p2Rects = getPaddleRects('p2');
+  const scores = [];
+
+  for (let i = balls.length - 1; i >= 0; i--) {
+    const b = balls[i];
+
+    if (b.modTimer > 0) {
+      b.modTimer--;
+      if (b.modTimer === 0) b.speedMod = 1.0;
+    }
+
+    applySpinPhysics(b);
+
+    b.x += b.vx * b.speedMod;
+    b.y += b.vy * b.speedMod;
+
+    if (b.y - BALL_SIZE / 2 <= 0) {
+      b.y = BALL_SIZE / 2; b.vy = Math.abs(b.vy); beep(600);
+    } else if (b.y + BALL_SIZE / 2 >= HEIGHT) {
+      b.y = HEIGHT - BALL_SIZE / 2; b.vy = -Math.abs(b.vy); beep(600);
+    }
+
+    if (b.vx < 0) {
+      for (const r of p1Rects) {
+        if (rectsOverlapBall(r, b)) {
+          b.x = r.x + r.w + BALL_SIZE / 2;
+          b.speed = Math.min(b.speed + 0.25, 12);
+          const offset = (b.y - (r.y + r.h / 2)) / (r.h / 2);
+          const angle = offset * (Math.PI / 4);
+          b.vx = Math.cos(angle) * b.speed;
+          b.vy = Math.sin(angle) * b.speed + paddles.p1.vy * 0.3;
+          b.spin += offset * settings.spinHitOffset + paddles.p1.vy * settings.spinHitVelocity;
+          b.spin = Math.max(-MAX_SPIN, Math.min(MAX_SPIN, b.spin));
+          lastHitter = 'p1';
+          beep(800);
+          spawnHitParticles(b.x, b.y, colors.leftPaddle);
+          break;
+        }
+      }
+    }
+    if (b.vx > 0) {
+      for (const r of p2Rects) {
+        if (rectsOverlapBall(r, b)) {
+          b.x = r.x - BALL_SIZE / 2;
+          b.speed = Math.min(b.speed + 0.25, 12);
+          const offset = (b.y - (r.y + r.h / 2)) / (r.h / 2);
+          const angle = offset * (Math.PI / 4);
+          b.vx = -Math.cos(angle) * b.speed;
+          b.vy = Math.sin(angle) * b.speed + paddles.p2.vy * 0.3;
+          b.spin += offset * settings.spinHitOffset + paddles.p2.vy * settings.spinHitVelocity;
+          b.spin = Math.max(-MAX_SPIN, Math.min(MAX_SPIN, b.spin));
+          lastHitter = 'p2';
+          beep(800);
+          spawnHitParticles(b.x, b.y, colors.rightPaddle);
+          break;
+        }
+      }
+    }
+
+    if (b.x < 0) {
+      beep(300, 0.2); shakeScreen(4, 75);
+      scores.push('p2'); balls.splice(i, 1);
+    } else if (b.x > WIDTH) {
+      beep(1200, 0.2); shakeScreen(4, 75);
+      scores.push('p1'); balls.splice(i, 1);
+    }
+  }
+  return scores;
+}
+
+// ============================================================
+// РАКЕТКИ + AI
+// ============================================================
+function updatePaddles() {
+  for (const key of ['p1', 'p2']) {
+    const p = paddles[key];
+    if (p.longTimer > 0) p.longTimer--;
+
+    if (p.doubleTimer > 0) {
+      p.doubleTimer--;
+      if (p.doubleTimer === 0) {
+        p.doubleFadeTimer = DOUBLE_FADE_FRAMES;
+      }
+    } else if (p.doubleFadeTimer > 0) {
+      p.doubleFadeTimer--;
+    }
+
+    if (p.laserCooldown > 0) {
+      p.laserCooldown--;
+      if (p.laserCooldown === 0 && p.ammo > 0) beep(1200, 0.05, 'sine', 0.05);
+    }
+    
+    const targetH = p.longTimer > 0 ? BASE_PADDLE_HEIGHT * 1.6 : BASE_PADDLE_HEIGHT;
+    if (p.h !== targetH) {
+      const prevH = p.h;
+      const step = (BASE_PADDLE_HEIGHT * 0.6) / 60; // 1 сек на перехід
+      if (Math.abs(targetH - p.h) <= step) p.h = targetH;
+      else p.h += Math.sign(targetH - p.h) * step;
+      
+      p.y -= (p.h - prevH) / 2; 
+      p.y = Math.max(0, Math.min(HEIGHT - p.h, p.y));
+    }
+  }
+
+  const p1 = paddles.p1;
+  if (keys.p1.up) p1.vy -= ACCEL;
+  if (keys.p1.down) p1.vy += ACCEL;
+  p1.vy *= FRICTION;
+  p1.vy = Math.max(-MAX_SPEED, Math.min(MAX_SPEED, p1.vy));
+  p1.y = Math.max(0, Math.min(HEIGHT - p1.h, p1.y + p1.vy));
+
+  const p2 = paddles.p2;
+  let maxV = MAX_SPEED;
+
+  if (match.mode === '2p') {
+    if (keys.p2.up) p2.vy -= ACCEL;
+    if (keys.p2.down) p2.vy += ACCEL;
+  } else {
+    const preset = AI_PRESETS[settings.aiPreset];
+    const lvl = settings.aiLevel / 10;
+
+    let target = null;
+    for (const b of balls) {
+      if (b.vx > 0 && (!target || b.x > target.x)) target = b;
+    }
+    const targetY = target ? target.y : HEIGHT / 2;
+    const center = p2.y + p2.h / 2;
+
+    let deadZone = preset.deadZone + (1 - lvl) * 15;
+    if (preset.jitter) deadZone += (Math.random() - 0.5) * preset.jitter * 40;
+
+    const accel = preset.aiAccel + lvl * 0.15;
+    maxV = preset.aiMaxSpeed + lvl * 1.0;
+
+    if (center < targetY - deadZone) p2.vy += accel;
+    else if (center > targetY + deadZone) p2.vy -= accel;
+
+    if (p2.ammo > 0 && p2.laserCooldown <= 0) {
+      aiShootTimer--;
+      if (aiShootTimer <= 0) {
+        if (Math.random() < preset.shootChance * lvl) fireLaser('p2');
+        aiShootTimer = 60 + Math.random() * 60;
+      }
+    }
+  }
+
+  p2.vy *= FRICTION;
+  p2.vy = Math.max(-maxV, Math.min(maxV, p2.vy));
+  p2.y = Math.max(0, Math.min(HEIGHT - p2.h, p2.y + p2.vy));
+}
+
+// ============================================================
+// ЛАЗЕРИ (C1 IGNITE + C2 BLOCK)
+// ============================================================
+function fireLaser(side) {
+  const p = paddles[side];
+  if (p.ammo <= 0 || p.laserCooldown > 0) return;
+  p.ammo--;
+  p.laserCooldown = 90;
+  const mode = Math.random() < 0.5 ? 'IGNITE' : 'BLOCK';
+  
+  if (mode === 'IGNITE') { beep(1800, 0.1, 'square', 0.1); beep(1200, 0.15, 'sawtooth', 0.05); }
+  else { beep(1000, 0.1, 'triangle', 0.1); beep(600, 0.15, 'sawtooth', 0.05); }
+
+  const vx = side === 'p1' ? (mode === 'IGNITE' ? 11 : 6) : (mode === 'IGNITE' ? -11 : -6);
+  lasers.push({
+    owner: side, mode,
+    x: side === 'p1' ? p.x + PADDLE_WIDTH : p.x - 16,
+    y: p.y + p.h / 2 - 2,
+    vx
+  });
+}
+
+function updateLasers() {
+  const p1Rects = getPaddleRects('p1');
+  const p2Rects = getPaddleRects('p2');
+  const scores = [];
+
+  for (let i = lasers.length - 1; i >= 0; i--) {
+    const l = lasers[i];
+    l.x += l.vx;
+    let removed = false;
+
+    for (const b of balls) {
+      if (l.x + 16 >= b.x - BALL_SIZE / 2 && l.x <= b.x + BALL_SIZE / 2 &&
+          l.y + 4 >= b.y - BALL_SIZE / 2 && l.y <= b.y + BALL_SIZE / 2) {
+        if (l.mode === 'IGNITE') {
+          b.speed = Math.min(b.speed * 1.7, 14);
+          const dir = l.owner === 'p1' ? 1 : -1;
+          const len = Math.hypot(b.vx, b.vy) || 1;
+          b.vx = dir * Math.abs(b.vx / len) * b.speed;
+          b.vy = (b.vy / len) * b.speed;
+        } else {
+          b.speed = Math.min(b.speed * 1.3, 14);
+        }
+        beep(1200, 0.08, 'sawtooth');
+        removed = true;
+        break;
+      }
+    }
+    if (removed) { lasers.splice(i, 1); continue; }
+
+    const oppRects = l.owner === 'p1' ? p2Rects : p1Rects;
+    for (const r of oppRects) {
+      if (l.x + 16 >= r.x && l.x <= r.x + r.w && l.y + 4 >= r.y && l.y <= r.y + r.h) {
+        if (l.mode === 'BLOCK') {
+          beep(200, 0.25, 'sawtooth');
+          scores.push(l.owner === 'p1' ? 'p2' : 'p1');
+        }
+        removed = true;
+        break;
+      }
+    }
+    if (removed) { lasers.splice(i, 1); continue; }
+
+    if (l.x < -30 || l.x > WIDTH + 30) lasers.splice(i, 1);
+  }
+  return scores;
+}
+
+// ============================================================
+// БОНУСИ (B1 — комебек)
+// ============================================================
+function spawnBonus() {
+  const types = [
+    { type: 'LONG',   label: 'L', color: '#00ff88', weight: 2 },
+    { type: 'DOUBLE', label: 'D', color: '#00ccff', weight: 2 },
+    { type: 'SLOW',   label: 'S', color: '#8888ff', weight: 2 },
+    { type: 'FAST',   label: 'F', color: '#ff4444', weight: 2 },
+    { type: 'TRIPLE', label: '3', color: '#ffcc00', weight: 1 },
+    { type: 'WEAPON', label: 'W', color: '#ff00ff', weight: 1 }
+  ];
+  const total = types.reduce((s, t) => s + t.weight, 0);
+  let r = Math.random() * total;
+  let item = types[0];
+  for (const t of types) { r -= t.weight; if (r <= 0) { item = t; break; } }
+
+  let dir;
+  const s1 = match.setScore.p1, s2 = match.setScore.p2;
+  if (s1 < s2) dir = -1;
+  else if (s2 < s1) dir = 1;
+  else dir = lastHitter === 'p1' ? -1 : 1;
+
+  bonuses.push({
+    x: WIDTH / 2,
+    y: 50 + Math.random() * (HEIGHT - 100),
+    vx: dir * 2.5,
+    size: 22,
+    ...item
+  });
+}
+
+function applyBonus(side, type) {
+  const p = paddles[side];
+  beep(1000, 0.15, 'triangle');
+
+  if (type === 'LONG') p.longTimer = 720;
+  else if (type === 'DOUBLE') {
+    p.doubleTimer = 720;
+    p.doubleFadeTimer = 0;
+  }
+  else if (type === 'SLOW') balls.forEach(b => { b.speedMod = 0.6; b.modTimer = 480; });
+  else if (type === 'FAST') balls.forEach(b => { b.speedMod = 1.45; b.modTimer = 480; });
+  else if (type === 'TRIPLE') {
+    if (balls.length > 0 && balls.length < 6) {
+      const base = balls[0];
+      balls.push(createBall(base.vx > 0, base.x, base.y));
+      balls.push(createBall(base.vx > 0, base.x, base.y));
+      balls[balls.length - 2].vy -= 2.2;
+      balls[balls.length - 1].vy += 2.2;
+    }
+  }
+  else if (type === 'WEAPON') p.ammo += 3;
+
+  const labels = { LONG: 'ДОВГА', DOUBLE: 'ПОДВІЙНА', SLOW: 'ПОВІЛЬНО',
+                   FAST: 'ШВИДКО', TRIPLE: '×3 МЯЧІ', WEAPON: '3 ПОСТРІЛИ' };
+  announce(`${playerName(side)}: ${labels[type]}`, 45, colors.ball);
+}
+
+function updateBonuses() {
+  const p1Rects = getPaddleRects('p1');
+  const p2Rects = getPaddleRects('p2');
+
+  for (let i = bonuses.length - 1; i >= 0; i--) {
+    const b = bonuses[i];
+    b.x += b.vx;
+    const hitP1 = p1Rects.some(r => b.x + b.size / 2 >= r.x && b.x - b.size / 2 <= r.x + r.w &&
+                                    b.y + b.size / 2 >= r.y && b.y - b.size / 2 <= r.y + r.h);
+    const hitP2 = p2Rects.some(r => b.x + b.size / 2 >= r.x && b.x - b.size / 2 <= r.x + r.w &&
+                                    b.y + b.size / 2 >= r.y && b.y - b.size / 2 <= r.y + r.h);
+    if (hitP1) { applyBonus('p1', b.type); bonuses.splice(i, 1); }
+    else if (hitP2) { applyBonus('p2', b.type); bonuses.splice(i, 1); }
+    else if (b.x < -30 || b.x > WIDTH + 30) bonuses.splice(i, 1);
+  }
+}
+
+// ============================================================
+// ЧАСТИНКИ / ТРЕЙЛ / SHAKE
+// ============================================================
+function spawnHitParticles(x, y, color) {
+  for (let i = 0; i < 5; i++) {
+    particles.push({
+      x, y,
+      vx: (Math.random() - 0.5) * 5,
+      vy: (Math.random() - 0.5) * 5,
+      life: 20, maxLife: 20,
+      color, size: 2
+    });
+  }
+}
+function updateParticles() {
+  for (let i = particles.length - 1; i >= 0; i--) {
+    const p = particles[i];
+    p.x += p.vx; p.y += p.vy; p.vy += 0.15; p.life--;
+    if (p.life <= 0) particles.splice(i, 1);
+  }
+}
+function updateShake() {
+  if (shake.timer > 0) {
+    shake.timer--;
+    const fade = shake.timer / shake.duration;
+    shake.x = (Math.random() - 0.5) * 2 * shake.intensity * fade;
+    shake.y = (Math.random() - 0.5) * 2 * shake.intensity * fade;
+  } else { shake.x = 0; shake.y = 0; }
+}
+function updateTrails() {
+  for (const b of balls) {
+    b.trail.push({ x: b.x, y: b.y });
+    if (b.trail.length > 10) b.trail.shift();
+  }
+}
+
+// ============================================================
+// МАТЧ-ЛОГІКА
+// ============================================================
+function addPoint(winner) {
+  if (gameState !== 'PLAYING') return;
+  match.setScore[winner]++;
+  match.serveSwapCounter++;
+  if (match.serveSwapCounter >= SERVE_SWAP_EVERY) {
+    match.serveSwapCounter = 0;
+    match.server = match.server === 'p1' ? 'p2' : 'p1';
+  }
+
+  const s1 = match.setScore.p1, s2 = match.setScore.p2;
+
+  if (s1 >= POINTS_TO_WIN_SET || s2 >= POINTS_TO_WIN_SET) {
+    if (s1 > s2) match.p1Sets++; else match.p2Sets++;
+
+    if (match.p1Sets >= SETS_TO_WIN_MATCH || match.p2Sets >= SETS_TO_WIN_MATCH) {
+      match.winner = match.p1Sets >= SETS_TO_WIN_MATCH ? 'p1' : 'p2';
+      gameState = 'MATCH_OVER';
+      return;
+    }
+
+    gameState = 'SET_END';
+    match.setEndTimer = 120;
+    return;
+  }
+}
+
+function checkAnnouncements() {
+  if (gameState !== 'PLAYING') return;
+  const s1 = match.setScore.p1, s2 = match.setScore.p2;
+  if (match.setNumber === 3 && s1 === 6 && s2 === 6) {
+    announce('⚡ MATCH POINT ⚡', 120, '#ffaa00');
+  } else if (s1 === 6 && s2 < 6) {
+    announce(match.mode === '1p' ? 'SET POINT — Ви!' : 'SET POINT P1', 90, '#00ff88');
+  } else if (s2 === 6 && s1 < 6) {
+    announce(match.mode === '1p' ? 'SET POINT — Бот' : 'SET POINT P2', 90, '#ff5555');
+  }
+}
+
+function resetAfterPoint() {
+  if (gameState !== 'PLAYING') return;
+  balls = [createBall(match.server === 'p1')];
+  lasers = [];
+  lastHitter = match.server;
+}
+
+function advanceSet() {
+  match.setScore = { p1: 0, p2: 0 };
+  match.setNumber++;
+  balls = [createBall(match.server === 'p1')];
+  lasers = [];
+  bonuses = [];
+  particles = [];
+  aiShootTimer = 60;
+  gameState = 'PLAYING';
+}
+
+// ============================================================
+// UPDATE
+// ============================================================
+function update() {
+  if (gameState === 'MENU') return;
+
+  if (announcement.timer > 0) announcement.timer--;
+  updateParticles();
+  updateShake();
+
+  if (gameState === 'SET_END') {
+    match.setEndTimer--;
+    if (match.setEndTimer <= 0) advanceSet();
+    return;
+  }
+  if (gameState === 'PAUSED' || gameState === 'MATCH_OVER') return;
+
+  updatePaddles();
+
+  bonusSpawnTimer--;
+  if (bonusSpawnTimer <= 0) {
+    spawnBonus();
+    bonusSpawnTimer = 360 + Math.floor(Math.random() * 240);
+  }
+  updateBonuses();
+
+  const laserScores = updateLasers();
+  const ballScores = updateBalls();
+  const allScores = ballScores.concat(laserScores);
+
+  for (const w of allScores) {
+    if (gameState !== 'PLAYING') break;
+    addPoint(w);
+  }
+  if (allScores.length > 0) checkAnnouncements();
+
+  if (gameState === 'PLAYING' && (allScores.length > 0 || balls.length === 0)) {
+    resetAfterPoint();
+  }
+
+  updateTrails();
+  updateHUD();
+}
+
+function updateHUD() {
+  scoreEl.textContent = `${match.setScore.p1} : ${match.setScore.p2}`;
+  statusEl.textContent =
+    `Сет ${match.setNumber}/3 · Сети: ${match.p1Sets}–${match.p2Sets} · Подача: ${playerName(match.server)}`;
+  p1AmmoEl.textContent = paddles.p1.ammo;
+  p2AmmoEl.textContent = paddles.p2.ammo;
+}
+
+// ============================================================
+// RENDER
+// ============================================================
+function drawCannon(rect, side, color) {
+  const cx = side === 'p1' ? rect.x + rect.w : rect.x - 8;
+  const cy = rect.y + rect.h / 2 - 3;
+  ctx.fillStyle = color;
+  ctx.beginPath(); ctx.roundRect(cx, cy, 8, 6, 2); ctx.fill();
+  ctx.fillStyle = '#fff';
+  ctx.beginPath(); ctx.roundRect(cx + (side === 'p1' ? 5 : 1), cy + 2, 2, 2, 1); ctx.fill();
+}
+
+function drawPaddle(rect, color) {
+  const alpha = rect.alpha !== undefined ? rect.alpha : 1;
+  const t = performance.now() * 0.003;
+  const pulse = 0.5 + 0.5 * Math.sin(t);
+  const glowAlpha = (0.10 + pulse * 0.10) * alpha;
+
+  ctx.globalAlpha = glowAlpha * 0.6;
+  ctx.fillStyle = color;
+  ctx.beginPath(); ctx.roundRect(rect.x - 3, rect.y - 3, rect.w + 6, rect.h + 6, 4); ctx.fill();
+  
+  ctx.globalAlpha = glowAlpha * 0.3;
+  ctx.beginPath(); ctx.roundRect(rect.x - 5, rect.y - 5, rect.w + 10, rect.h + 10, 6); ctx.fill();
+
+  ctx.globalAlpha = alpha;
+  ctx.beginPath(); ctx.roundRect(rect.x, rect.y, rect.w, rect.h, 4); ctx.fill();
+
+  ctx.strokeStyle = 'rgba(255,255,255,' + alpha + ')';
+  ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.roundRect(rect.x + 0.5, rect.y + 0.5, rect.w - 1, rect.h - 1, 4); ctx.stroke();
+
+  if (rect.isDouble) {
+    ctx.fillStyle = 'rgba(255,255,255,0.2)';
+    ctx.fillRect(rect.x, rect.y - 8, rect.w, 4);
+    ctx.fillStyle = 'rgba(0, 255, 255, ' + alpha + ')';
+    ctx.fillRect(rect.x, rect.y - 8, rect.w * rect.fadeRatio, 4);
+  }
+
+  ctx.globalAlpha = 1;
+}
+
+function render() {
+  ctx.save();
+  ctx.translate(shake.x, shake.y);
+  
+  ctx.fillStyle = '#000';
+  ctx.beginPath();
+  ctx.roundRect(-20, -20, WIDTH + 40, HEIGHT + 40, 12);
+  ctx.fill();
+
+  if (gameState === 'MENU') { ctx.restore(); return; }
+
+  ctx.strokeStyle = colors.border;
+  ctx.lineWidth = 2;
+  ctx.globalAlpha = 0.4;
+  for (let i = 0; i < HEIGHT; i += 30) {
+    ctx.beginPath();
+    ctx.moveTo(WIDTH / 2, i);
+    ctx.lineTo(WIDTH / 2, i + 15);
+    ctx.stroke();
+  }
+  ctx.globalAlpha = 1.0;
+
+  // HUD та Анонси малюємо ПЕРЕД усім, щоб вони не перекривали об'єкти
+  drawEffectsHUD();
+  if (announcement.timer > 0) drawAnnouncement();
+
+  for (const b of balls) {
+    for (let i = 0; i < b.trail.length; i++) {
+      ctx.globalAlpha = (i / b.trail.length) * 0.5;
+      ctx.fillStyle = colors.ball;
+      const s = (i / b.trail.length) * BALL_SIZE * 0.8;
+      ctx.beginPath(); ctx.arc(b.trail[i].x, b.trail[i].y, s / 2, 0, Math.PI * 2); ctx.fill();
+    }
+  }
+  ctx.globalAlpha = 1;
+
+  getPaddleRects('p1').forEach(r => {
+    drawPaddle(r, colors.leftPaddle);
+    if (paddles.p1.ammo > 0) drawCannon(r, 'p1', colors.ball);
+  });
+  getPaddleRects('p2').forEach(r => {
+    drawPaddle(r, colors.rightPaddle);
+    if (paddles.p2.ammo > 0) drawCannon(r, 'p2', colors.ball);
+  });
+
+  ctx.font = 'bold 14px monospace';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  bonuses.forEach(b => {
+    ctx.strokeStyle = b.color; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.roundRect(b.x - b.size / 2, b.y - b.size / 2, b.size, b.size, 4); ctx.stroke();
+    ctx.fillStyle = b.color;
+    ctx.fillText(b.label, b.x, b.y + 1);
+  });
+
+  lasers.forEach(l => {
+    ctx.fillStyle = l.mode === 'IGNITE' ? '#ff5533' : '#aa55ff';
+    ctx.beginPath(); ctx.roundRect(l.x, l.y, 16, 4, 2); ctx.fill();
+  });
+
+  for (const p of particles) {
+    ctx.globalAlpha = p.life / p.maxLife;
+    ctx.fillStyle = p.color;
+    ctx.beginPath(); ctx.arc(p.x, p.y, p.size / 2, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+
+  ctx.fillStyle = colors.ball;
+  balls.forEach(b => {
+    ctx.beginPath(); ctx.arc(b.x, b.y, BALL_SIZE / 2, 0, Math.PI * 2); ctx.fill();
+  });
+
+  if (gameState === 'PAUSED') drawPauseOverlay();
+  else if (gameState === 'SET_END') drawSetEndOverlay();
+  else if (gameState === 'MATCH_OVER') drawMatchOverOverlay();
+
+  ctx.restore();
+}
+
+function drawEffectsHUD() {
+  ctx.font = '11px monospace';
+  ctx.textBaseline = 'top';
+  const drawBar = (x, y, w, h, frac, color) => {
+    ctx.fillStyle = 'rgba(255,255,255,0.1)';
+    ctx.beginPath(); ctx.roundRect(x, y, w, h, 1); ctx.fill();
+    ctx.fillStyle = color;
+    ctx.beginPath(); ctx.roundRect(x, y, w * Math.max(0, Math.min(1, frac)), h, 1); ctx.fill();
+  };
+  ctx.textAlign = 'left';
+  let y = 10;
+  if (paddles.p1.longTimer > 0) {
+    ctx.fillStyle = '#00ff88'; ctx.fillText('LONG', 10, y);
+    drawBar(10, y + 13, 60, 3, paddles.p1.longTimer / 720, '#00ff88');
+    y += 22;
+  }
+  if (paddles.p1.doubleTimer > 0) {
+    ctx.fillStyle = '#00ccff'; ctx.fillText('DOUBLE', 10, y);
+    drawBar(10, y + 13, 60, 3, paddles.p1.doubleTimer / 720, '#00ccff');
+    y += 22;
+  }
+  if (paddles.p1.laserCooldown > 0) {
+    drawBar(10, HEIGHT - 10, 60, 3, paddles.p1.laserCooldown / 90, '#ff5533');
+  }
+  ctx.textAlign = 'right';
+  y = 10;
+  if (paddles.p2.longTimer > 0) {
+    ctx.fillStyle = '#00ff88'; ctx.fillText('LONG', WIDTH - 10, y);
+    drawBar(WIDTH - 70, y + 13, 60, 3, paddles.p2.longTimer / 720, '#00ff88');
+    y += 22;
+  }
+  if (paddles.p2.doubleTimer > 0) {
+    ctx.fillStyle = '#00ccff'; ctx.fillText('DOUBLE', WIDTH - 10, y);
+    drawBar(WIDTH - 70, y + 13, 60, 3, paddles.p2.doubleTimer / 720, '#00ccff');
+    y += 22;
+  }
+  if (paddles.p2.laserCooldown > 0) {
+    drawBar(WIDTH - 70, HEIGHT - 10, 60, 3, paddles.p2.laserCooldown / 90, '#ff5533');
+  }
+}
+
+function drawAnnouncement() {
+  const fade = Math.min(1, announcement.timer / 20);
+  ctx.globalAlpha = fade;
+  ctx.fillStyle = 'rgba(0,0,0,0.7)';
+  ctx.fillRect(0, HEIGHT / 2 - 30, WIDTH, 60);
+  ctx.fillStyle = announcement.color;
+  ctx.font = 'bold 24px monospace';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(announcement.text, WIDTH / 2, HEIGHT / 2);
+  ctx.globalAlpha = 1;
+}
+
+function drawPauseOverlay() {
+  ctx.fillStyle = 'rgba(0,0,0,0.7)';
+  ctx.fillRect(0, 0, WIDTH, HEIGHT);
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillStyle = colors.ball; ctx.font = 'bold 36px monospace';
+  ctx.fillText('ПАУЗА', WIDTH / 2, HEIGHT / 2 - 20);
+  ctx.font = '14px monospace'; ctx.fillStyle = colors.ui;
+  ctx.fillText('SPACE — продовжити · ESC — меню', WIDTH / 2, HEIGHT / 2 + 30);
+}
+
+function drawSetEndOverlay() {
+  ctx.fillStyle = 'rgba(0,0,0,0.75)';
+  ctx.fillRect(0, 0, WIDTH, HEIGHT);
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillStyle = colors.ball; ctx.font = 'bold 36px monospace';
+  ctx.fillText(`Сет ${match.setNumber} завершено`, WIDTH / 2, HEIGHT / 2 - 30);
+  ctx.font = '20px monospace'; ctx.fillStyle = colors.ui;
+  ctx.fillText(`Сети: ${match.p1Sets} : ${match.p2Sets}`, WIDTH / 2, HEIGHT / 2 + 20);
+}
+
+function drawMatchOverOverlay() {
+  ctx.fillStyle = 'rgba(0,0,0,0.85)';
+  ctx.fillRect(0, 0, WIDTH, HEIGHT);
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillStyle = colors.ball; ctx.font = 'bold 40px monospace';
+  const winnerName = playerName(match.winner);
+  const headline = winnerName === 'Ви' ? 'ВИ ПЕРЕМОГЛИ!' : `ПЕРЕМОГА: ${winnerName}`;
+  ctx.fillText(headline, WIDTH / 2, HEIGHT / 2 - 40);
+  ctx.font = '20px monospace'; ctx.fillStyle = colors.ui;
+  ctx.fillText(`Сети: ${match.p1Sets} : ${match.p2Sets}`, WIDTH / 2, HEIGHT / 2 + 10);
+  ctx.font = '14px monospace'; ctx.fillStyle = colors.border;
+  ctx.fillText('SPACE — в меню', WIDTH / 2, HEIGHT / 2 + 60);
+}
+
+// ============================================================
+// СТАРТ / РЕСТАРТ / МЕНЮ
+// ============================================================
+function startMatch(mode) {
+  settings.mode = mode;
+  match.mode = mode;
+  match.p1Sets = 0; match.p2Sets = 0;
+  match.setScore = { p1: 0, p2: 0 };
+  match.server = 'p1';
+  match.serveSwapCounter = 0;
+  match.setNumber = 1;
+  match.winner = null;
+
+  paddles.p1 = { x: 30, y: HEIGHT / 2 - BASE_PADDLE_HEIGHT / 2, vy: 0, h: BASE_PADDLE_HEIGHT,
+                 longTimer: 0, doubleTimer: 0, doubleFadeTimer: 0,
+                 ammo: 0, laserCooldown: 0 };
+  paddles.p2 = { x: WIDTH - 30 - PADDLE_WIDTH, y: HEIGHT / 2 - BASE_PADDLE_HEIGHT / 2, vy: 0, h: BASE_PADDLE_HEIGHT,
+                 longTimer: 0, doubleTimer: 0, doubleFadeTimer: 0,
+                 ammo: 0, laserCooldown: 0 };
+
+  balls = [createBall(true)];
+  lasers = []; bonuses = []; particles = [];
+  bonusSpawnTimer = 240;
+  lastHitter = 'p1';
+  aiShootTimer = 60;
+  announcement.timer = 0;
+
+  gameState = 'PLAYING';
+  menuEl.classList.add('hidden');
+  updateHUD();
+}
+
+function backToMenu() {
+  gameState = 'MENU';
+  menuEl.classList.remove('hidden');
+}
+
+// ============================================================
+// INPUT
+// ============================================================
+document.addEventListener('keydown', (e) => {
+  unlockAudio();
+
+  if (gameState === 'MENU') {
+    if (e.code === 'Enter') { e.preventDefault(); startMatch(settings.mode); }
+    return;
+  }
+
+  if (gameState === 'MATCH_OVER') {
+    if (e.code === 'Space' || e.code === 'Enter') { e.preventDefault(); backToMenu(); }
+    return;
+  }
+
+  if (e.code === 'Space') {
+    e.preventDefault();
+    if (gameState === 'PLAYING') gameState = 'PAUSED';
+    else if (gameState === 'PAUSED') gameState = 'PLAYING';
+    return;
+  }
+  if (e.code === 'Escape') {
+    if (gameState === 'PLAYING' || gameState === 'PAUSED') backToMenu();
+    return;
+  }
+
+  if (gameState !== 'PLAYING') return;
+
+  if (e.code === 'KeyW') keys.p1.up = true;
+  if (e.code === 'KeyS') keys.p1.down = true;
+  if (e.code === 'AltLeft' || e.code === 'AltRight') { e.preventDefault(); fireLaser('p1'); }
+
+  if (e.code === 'ArrowUp')    { e.preventDefault(); keys.p2.up = true; }
+  if (e.code === 'ArrowDown')  { e.preventDefault(); keys.p2.down = true; }
+  if ((e.code === 'ShiftLeft' || e.code === 'ShiftRight') && match.mode === '2p') {
+    e.preventDefault();
+    fireLaser('p2');
+  }
+});
+
+document.addEventListener('keyup', (e) => {
+  if (e.code === 'KeyW') keys.p1.up = false;
+  if (e.code === 'KeyS') keys.p1.down = false;
+  if (e.code === 'ArrowUp') keys.p2.up = false;
+  if (e.code === 'ArrowDown') keys.p2.down = false;
+});
+
+window.addEventListener('blur', () => {
+  if (gameState === 'PLAYING') gameState = 'PAUSED';
+});
+
+// ============================================================
+// КОНТРОЛІ
+// ============================================================
+function updateModeUI() {
+  const is1p = settings.mode === '1p';
+  aiPresetEl.disabled = !is1p;
+  aiSliderEl.disabled = !is1p;
+  menuAiPresetEl.disabled = !is1p;
+  menuAiSliderEl.disabled = !is1p;
+}
+
+function syncAIControls() {
+  aiPresetEl.value = settings.aiPreset;
+  aiSliderEl.value = settings.aiLevel;
+  aiValueEl.textContent = settings.aiLevel;
+  menuAiPresetEl.value = settings.aiPreset;
+  menuAiSliderEl.value = settings.aiLevel;
+  menuAiValueEl.textContent = settings.aiLevel;
+}
+
+aiPresetEl.addEventListener('change', () => {
+  settings.aiPreset = aiPresetEl.value;
+  syncAIControls();
+  saveSettings();
+});
+aiSliderEl.addEventListener('input', () => {
+  settings.aiLevel = parseInt(aiSliderEl.value, 10);
+  syncAIControls();
+  saveSettings();
+});
+menuAiPresetEl.addEventListener('change', () => {
+  settings.aiPreset = menuAiPresetEl.value;
+  syncAIControls();
+  saveSettings();
+});
+menuAiSliderEl.addEventListener('input', () => {
+  settings.aiLevel = parseInt(menuAiSliderEl.value, 10);
+  syncAIControls();
+  saveSettings();
+});
+
+hueSliderEl.addEventListener('input', () => {
+  updateColors(parseInt(hueSliderEl.value, 10));
+  saveSettings();
+});
+muteChkEl.addEventListener('change', () => {
+  settings.muted = !muteChkEl.checked;
+  saveSettings();
+});
+
+// ===== Вертикальні повзунки підкрутки =====
+function applySpinSettings() {
+  settings.spinRot         = parseFloat(spinRotEl.value);
+  settings.spinDecay       = parseFloat(spinDecayEl.value);
+  settings.spinHitOffset   = parseFloat(spinHitOffsetEl.value);
+  settings.spinHitVelocity = parseFloat(spinHitVelocityEl.value);
+
+  spinRotValEl.textContent         = settings.spinRot.toFixed(4);
+  spinDecayValEl.textContent       = settings.spinDecay.toFixed(3);
+  spinHitOffsetValEl.textContent   = settings.spinHitOffset.toFixed(2);
+  spinHitVelocityValEl.textContent = settings.spinHitVelocity.toFixed(2);
+
+  saveSettings();
+}
+
+spinRotEl.addEventListener('input', applySpinSettings);
+spinDecayEl.addEventListener('input', applySpinSettings);
+spinHitOffsetEl.addEventListener('input', applySpinSettings);
+spinHitVelocityEl.addEventListener('input', applySpinSettings);
+
+document.querySelectorAll('.mode-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    settings.mode = btn.dataset.mode;
+    updateModeUI();
+    saveSettings();
+  });
+});
+
+startBtn.addEventListener('click', () => {
+  unlockAudio();
+  startMatch(settings.mode);
+});
+
+// ============================================================
+// INIT
+// ============================================================
+loadSettings();
+syncAIControls();
+hueSliderEl.value = settings.hue;
+hueValueEl.textContent = settings.hue + '°';
+muteChkEl.checked = !settings.muted;
+updateColors(settings.hue);
+updateModeUI();
+document.querySelectorAll('.mode-btn').forEach(b => {
+  b.classList.toggle('active', b.dataset.mode === settings.mode);
+});
+
+spinRotEl.value         = settings.spinRot;
+spinDecayEl.value       = settings.spinDecay;
+spinHitOffsetEl.value   = settings.spinHitOffset;
+spinHitVelocityEl.value = settings.spinHitVelocity;
+applySpinSettings();
+
+updateHUD();
+
+// ============================================================
+// GAME LOOP (delta-time, фіксований крок 60 Гц)
+// ============================================================
+let lastTime = performance.now();
+let accumulator = 0;
+
+function frame(now) {
+  const dt = Math.min((now - lastTime) / 1000, MAX_FRAME);
+  lastTime = now;
+  accumulator += dt;
+  while (accumulator >= STEP) {
+    update();
+    accumulator -= STEP;
+  }
+  render();
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
