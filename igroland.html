@@ -1,7 +1,7 @@
 <!--
 ===================================================================
-Версія:       1.0.1 (BanderiZZation! Hub — igroland.html)
-Дата, час:    2026-10-13 12:00
+Версія:       1.0.2 (BanderiZZation! Hub — igroland.html)
+Дата, час:    2026-11-29 15:35
 Розробник:    Афтіпа Марко Оцтович | antiruskontrol@ukr.net
 -------------------------------------------------------------------
 Еволюція змін:
@@ -10,6 +10,9 @@
      «← До хабу». Стилі — у style.css (підсторінки, v1.1.4 і новіші).
  Зміни 1.0.1 відносно 1.0.0 (Поточна версія):
   1. Підключено common.js: верхня панель, плавні переходи (0.75 с), меню «Атмосфера», стрічка новин.
+ Зміни 1.0.2 відносно 1.0.1 (Поточна версія):
+  1. Вбудовано ізольований Shadow DOM пульт вибору ігор (UI/UX KIT v2.4.2)
+     у блок #igrolend-kit-slot без конфліктів зі стилями хабу.
 ===================================================================
 -->
 <!DOCTYPE html>
@@ -30,10 +33,13 @@
         <section class="glass-panel">
             <h2 class="sub-title">🎮 Ігроленд</h2>
             <p class="sub-text">Українські ремейки класичних ігор, в які варто пограти.</p>
-            <p class="sub-text">Ця сторінка ще наповнюється.</p>
+
+            <!-- Слот ігрового пульта (UI/UX KIT Shadow DOM) -->
+            <div id="igrolend-kit-slot" style="width: 100%; min-height: 340px; margin: 20px 0; display: flex; justify-content: center; align-items: center;"></div>
         </section>
     </div>
 
     <script src="common.js"></script>
+    <script src="widget-overlay.js" data-target="#igrolend-kit-slot" data-scale="0.95"></script>
 </body>
 </html>

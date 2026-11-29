@@ -1,0 +1,39 @@
+<!--
+===================================================================
+Версія:       1.0.1 (BanderiZZation! Hub — igroland.html)
+Дата, час:    2026-10-13 12:00
+Розробник:    Афтіпа Марко Оцтович | antiruskontrol@ukr.net
+-------------------------------------------------------------------
+Еволюція змін:
+ Зміни 1.0.0:
+  1. Нова сторінка-заглушка «Ігроленд»: назва, опис і приклеєна кнопка
+     «← До хабу». Стилі — у style.css (підсторінки, v1.1.4 і новіші).
+ Зміни 1.0.1 відносно 1.0.0 (Поточна версія):
+  1. Підключено common.js: верхня панель, плавні переходи (0.75 с), меню «Атмосфера», стрічка новин.
+===================================================================
+-->
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ігроленд — BanderiZZation!</title>
+    <link rel="stylesheet" href="style.css">
+    <script>document.documentElement.className += ' bz-pre';</script>
+    <link rel="icon" type="image/png" sizes="144x144" href="favicon.png">
+</head>
+<body class="sub-page">
+
+    <div class="sub-wrap">
+        <a class="back-link" href="index.html">← До хабу</a>
+
+        <section class="glass-panel">
+            <h2 class="sub-title">🎮 Ігроленд</h2>
+            <p class="sub-text">Українські ремейки класичних ігор, в які варто пограти.</p>
+            <p class="sub-text">Ця сторінка ще наповнюється.</p>
+        </section>
+    </div>
+
+    <script src="common.js"></script>
+</body>
+</html>
