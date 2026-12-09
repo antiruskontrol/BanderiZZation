@@ -1,4 +1,4 @@
-/*
+﻿/*
 ===================================================================
 Версія:       2.5.0 (BanderiZZation! Hub — player.js)
 Дата, час:    2026-10-31
@@ -151,13 +151,13 @@ function start() {
             card.setAttribute('role', 'button');
             card.dataset.id = id;
 
-            const posterSrc = data.posterUrl || 'poster1.jfif';
+            const posterSrc = data.posterUrl || 'banderizzation-ukrainske-kino-multfilmy-poster.webp';
             const displayTitle = data.title || 'Без назви';
             const descText = data.description || ''; 
 
             card.innerHTML = `
                 <div class="poster-wrapper">
-                    <img src="${posterSrc}" alt="${displayTitle}" class="movie-poster" onerror="this.src='poster1.jfif'">
+                    <img src="${posterSrc}" alt="${displayTitle}" class="movie-poster" onerror="this.src='banderizzation-ukrainske-kino-multfilmy-poster.webp'">
                     <div class="movie-stats-overlay">
                         👁️ ${data.views || 0}  |  🔥 ${data.likes || 0}
                     </div>
@@ -444,3 +444,4 @@ function start() {
     });
 }
 })();
+

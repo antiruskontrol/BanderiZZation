@@ -1,0 +1,1112 @@
+/*
+===================================================================
+Версія:       1.1.9 (BanderiZZation! Hub — style.css Частина 1)
+Дата, час:    2026-10-16 02:20
+Розробник:    Афтіпа Марко Оцтович | antiruskontrol@ukr.net
+-------------------------------------------------------------------
+Еволюція змін:
+ Зміни 1.0.1 - 1.1.6:
+  [Архів оновлень тла, карток, неону, переходів, меню Атмосфера, новин]
+ Зміни 1.1.7 відносно 1.1.6:
+  1. Меню «Атмосфера» на наведенні (місток, закріплення, Esc); описи сайтів
+     при наведенні на логотипи у вікні версії (.logo-item, .logo-popup).
+ Зміни 1.1.8 відносно 1.1.7:
+  1. Кнопки хабу у двох рядах (.hub-row): 2 зверху, 3 знизу
+     (Кіноскоп, Мультоскоп, Ігроленд); на вузьких екранах — колонка.
+  2. Фони сторінок: .page-kinoskop (sky/backfilm.png) та .page-multoskop
+     (sky/skymult.png) — фіксований фон з легким затемненням.
+ Зміни 1.1.9 відносно 1.1.8 (Поточна версія):
+  1. ЦІЛИЙ ФАЙЛ: блок v1.1.7 (описи логотипів, наведення на «Атмосферу»),
+     який був пропущений, додано в кінець.
+  2. Вікна версії та «Атмосфера»: майже непрозоре тло (94%), щоб кнопки
+     сторінки не просвічували крізь текст.
+===================================================================
+*/
+
+:root {
+    --main-bg: #0b0f19; /* Глибокий темно-синій колір загального тла */
+    --panel-bg: rgba(10, 15, 30, 0.25); /* Напівпрозоре тло панелей (25%) */
+    --panel-border: rgba(255, 255, 255, 0.08); /* Тонка світла межа для скла */
+    --accent-yellow: #facc15; /* Яскраво-жовтий колір акцентів */
+    --text-white: #ffffff; /* Сніжно-білий колір головних текстів */
+    --text-muted: #cbd5e1; /* Приглушений сірий колір другорядних написів */
+    --blur-effect: blur(24px); /* Радіус розмиття матового скла для карток */
+    --neon-glow-color: rgba(59, 130, 246, 0.85); /* Синій неон заголовка */
+    
+    /* НАЛАШТУВАННЯ ПОМАРАНЧЕВОГО НЕОНУ ДЛЯ ВІКНА ВЕРСІЇ */
+    --orange-neon: #ea580c; /* Базовий насичений помаранчевий колір */
+    --orange-neon-glow: rgba(234, 88, 12, 0.85); /* Сяюча помаранчева тінь тексту */
+}
+
+body {
+    margin: 0;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    color: var(--text-white); /* Текст тіла — білий */
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    position: relative;
+    
+    /* ВИПРАВЛЕННЯ: Додано верхній відступ, щоб приклеєна плашка не наповзала на контент */
+    padding-top: 40px; 
+}
+
+body::before {
+    content: "";
+    position: absolute;
+    top: 0; left: 0; width: 100%; height: 100%; z-index: -1;
+    background: linear-gradient(180deg, rgba(11, 15, 25, 0.15) 0%, rgba(11, 15, 25, 0.35) 100%), 
+                url('poster1.jfif') no-repeat center top;
+    background-size: cover;
+    filter: brightness(150%) contrast(135%) saturate(140%);
+}
+
+/* ФІРМОВИЙ ІНФОРМАЦІЙНИЙ РЯДОК ЗВЕРХУ — ТЕПЕР ПРИКЛЕЄНИЙ (FIXED) */
+.top-bar {
+    /* ВИПРАВЛЕННЯ: Закріплюємо плашку вгорі екрана, щоб вона не зникала при скролі */
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: -webkit-fill-available;
+    width: -moz-available;
+    width: fill-available;
+    
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.5rem 2rem;
+    background: rgba(15, 23, 42, 0.6); /* Напівпрозоре темно-сіре тло бару */
+    backdrop-filter: var(--blur-effect);
+    -webkit-backdrop-filter: var(--blur-effect);
+    border-bottom: 1px solid var(--panel-border);
+    font-size: 0.85rem;
+    color: #94a3b8; /* Сталевий колір тексту годинника */
+    
+    /* Пріоритет відображення: виходимо на самий передній план сайту поверх заголовків */
+    z-index: 99999; 
+}
+
+.location-badge { color: var(--accent-yellow); /* Жовтий колір локації */ }
+.top-controls { display: flex; gap: 1rem; }
+.control-badge {
+    background: rgba(59, 130, 246, 0.2); /* Напівпрозоре синє тло атмосфери */
+    border: 1px solid #3b82f6; /* Синя межа атмосфери */
+    padding: 0.2rem 0.6rem; border-radius: 20px;
+    color: #93c5fd; /* Блакитний колір тексту атмосфери */
+}
+
+.version-trigger-zone {
+    position: relative; /* Контейнер відносний для точного позиціонування вікна */
+    display: inline-block;
+}
+
+.version-badge {
+    background: rgba(245, 158, 11, 0.2); /* Помаранчеве прозоре тло кнопки версії */
+    border: 1px solid var(--accent-yellow); /* Жовта межа кнопки версії */
+    padding: 0.2rem 0.6rem; border-radius: 6px;
+    color: var(--accent-yellow); /* Жовтий колір цифр версії */
+    font-weight: bold;
+    user-select: none;
+}
+
+header { 
+    text-align: center; 
+    padding: 4rem 1rem 2rem 1rem; 
+}
+
+header h1 { 
+    font-size: 3.5rem;
+    margin: 0;
+    display: inline-block;
+    padding: 0.5rem 1.5rem;
+    border-radius: 12px;
+    color: #f500f5;
+    letter-spacing: 0.5px;
+    background: rgb(238 255 0 / 45%);
+    backdrop-filter: blur(2px);
+    -webkit-backdrop-filter: blur(px);
+    border: 1px solid rgb(243 24 24);
+    animation: heartbeat 1.4s infinite ease-in-out;
+}
+
+.subtitle-box {
+    display: inline-block; margin-top: 1.5rem; padding: 0.6rem 2rem; border-radius: 12px;
+    background: rgba(10, 15, 30, 0.2); /* Тло підкладки тексту прозорістю 20% */
+    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(222, 228, 55, 0.664); /* Тонка границя скла опису */
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3); /* Тінь підкладки опису */
+}
+
+.subtitle { 
+    font-size: 1.35rem; color: #38ff3b; /* Колір літер опису проекту */
+    margin: 0; font-weight: 500; letter-spacing: 0.2px;
+    text-shadow: 0 2px 4px rgba(226, 18, 18, 0.939); /* Тінь для букв */
+}
+
+@keyframes heartbeat {
+    0% { transform: scale(1); text-shadow: 0 0 10px var(--neon-glow-color), 0 0 20px var(--neon-glow-color), 0 4px 12px rgba(104, 26, 26, 0.7); }
+    14% { transform: scale(1.003); text-shadow: 0 0 16px var(--neon-glow-color), 0 0 28px var(--neon-glow-color), 0 4px 15px rgba(156, 9, 9, 0.8); }
+    28% { transform: scale(1); text-shadow: 0 0 10px var(--neon-glow-color), 0 0 20px var(--neon-glow-color), 0 4px 12px rgba(235, 107, 107, 0.7); }
+    42% { transform: scale(1.005); text-shadow: 0 0 22px var(--neon-glow-color), 0 0 38px var(--neon-glow-color), 0 0 50px var(--neon-glow-color), 0 4px 18px rgba(61, 24, 24, 0.9); }
+    70% { transform: scale(1); text-shadow: 0 0 10px var(--neon-glow-color), 0 0 20px var(--neon-glow-color), 0 4px 12px rgba(92, 30, 30, 0.7); }
+}
+
+/* Ігрова сітка карток */
+.games-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 2.5rem;
+    padding: 2rem;
+    max-width: 1000px;
+    margin: 0 auto;
+    flex: 1;
+}
+
+/* Екстра-скляні картки ігор */
+.game-card {
+    background: var(--panel-bg); /* Тло картки з перемінної root */
+    border: 1px solid var(--panel-border); /* Колір межі з перемінної root */
+    border-radius: 16px;
+    overflow: hidden;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    backdrop-filter: var(--blur-effect);
+    -webkit-backdrop-filter: var(--blur-effect);
+    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.6); /* Чорна тінь для об'єму картки */
+    transition: transform 0.3s cubic-bezier(0.25, 1, 0.5, 1), border-color 0.3s ease, box-shadow 0.3s ease;
+}
+.game-card:hover {
+    transform: translateY(-6px);
+    border-color: rgba(59, 130, 246, 0.5); /* Синє неонове підсвічування рамок при наведенні */
+    box-shadow: 0 20px 45px rgba(59, 130, 246, 0.25); /* Тінь з синім відтінком при наведенні */
+}
+
+.status-badge {
+    position: absolute; top: 0.75rem; left: 0.75rem; z-index: 5;
+    padding: 0.25rem 0.6rem; border-radius: 6px; font-size: 0.75rem; font-weight: bold;
+}
+.badge-active { background: #16a34a; /* Насичений зелений колір плашки "Доступно" */ color: #ffffff; /* Білий текст плашки */ }
+.badge-dev { background: #2563eb; /* Глибокий синій колір плашки "У розробці" */ color: #ffffff; /* Білий текст плашки */ }
+
+.game-poster-wrap { 
+    width: 100%; 
+    padding-top: 50%; 
+    position: relative; 
+    background: rgba(15, 23, 42, 0.15); /* Ультра-прозоре темне тло всередині картки */
+    border-bottom: 1px solid var(--panel-border); /* Тонка лінія розподілу */
+}
+.game-poster { 
+    position: absolute; 
+    top: 0; left: 0; width: 100%; height: 100%; 
+    display: flex; align-items: center; justify-content: center; 
+    font-size: 3.5rem; 
+}
+.harvest-bg { background: transparent; /* Повністю прозоре тло під пшеницею */ }
+.dev-bg { background: transparent; /* Повністю прозоре тло під лисицею */ opacity: 0.5; }
+
+.game-info { padding: 1.75rem; display: flex; flex-direction: column; flex: 1; }
+
+/* УНІФІКОВАНІ АТРИБУТИ ДЛЯ ВСІХ ВІКОН ІГОР (ПОЧАТКОВА ПРОЗОРИСТЬ) */
+.game-card .game-info h3 { 
+    margin: 0 0 0.6rem 0; font-size: 1.4rem; 
+    color: var(--accent-yellow); /* Фірмовий жовтий колір для назви гри */
+    text-shadow: 0 1px 2px rgba(0,0,0,0.5); /* Легка захисна чорна тінь тексту */
+    opacity: 0.35; /* Приховано на 65% у спокійному стані */
+    transition: opacity 0.3s ease;
+}
+.game-card .game-info p { 
+    margin: 0 0 1.5rem 0; font-size: 0.95rem; 
+    color: #ffffff; /* Сніжно-білий колір опису гри */
+    line-height: 1.5; flex: 1; opacity: 0.15; /* Приховано на 85% у спокійному стані */
+    transition: opacity 0.3s ease;
+}
+.game-card .play-btn {
+    background: rgba(15, 23, 42, 0.8); /* Чорнильне темне тло кнопки дій */
+    color: #ffffff; /* Білий колір тексту кнопки */
+    border: 1px solid #16a34a; /* Зелена фірмова рамка кнопки */
+    padding: 0.8rem; font-size: 1rem; font-weight: bold; border-radius: 8px; cursor: pointer; 
+    opacity: 0.4; /* Приховано на 60% у спокійному стані */
+    transition: all 0.3s ease;
+}
+
+/* ПРОЯВЛЕННЯ АТРИБУТІВ ДЛЯ АКТИВНОЇ ГРИ ПРИ НАВЕДЕННІ */
+.game-card:not(.locked):hover .game-info h3 { opacity: 1; }
+.game-card:not(.locked):hover .game-info p { opacity: 1; }
+.game-card:not(.locked):hover .play-btn {
+    opacity: 1; background: #16a34a; /* Перехід кнопки в зелений колір при ховері */
+    box-shadow: 0 0 15px rgba(22, 163, 74, 0.5); /* Зелене неонове підсвічування кнопки */
+}
+
+/* ПРОЯВЛЕННЯ АТРИБУТІВ ДЛЯ ЗАБЛОКОВАНОЇ ГРИ ПРИ НАВЕДЕННІ */
+.game-card.locked .play-btn { 
+    border-color: #475569; /* Тьмяно-сіра рамка заблокованої кнопки */
+    color: #64748b; /* Сірий колір тексту неактивної кнопки */
+    cursor: not-allowed; background: rgba(15, 23, 42, 0.4); opacity: 0.3; 
+}
+.game-card.locked:hover .game-info h3 { opacity: 0.7; }
+.game-card.locked:hover .game-info p { opacity: 0.7; }
+.game-card.locked:hover .play-btn { opacity: 0.3; box-shadow: none; }
+
+/* Патріотичні кнопки */
+.patriotic-bar { display: flex; justify-content: center; gap: 1rem; padding: 2rem 1rem; }
+.pat-btn { border: none; padding: 0.6rem 1.4rem; border-radius: 6px; font-weight: bold; color: #ffffff; /* Білий колір літер */ cursor: pointer; font-size: 0.9rem; transition: opacity 0.2s; box-shadow: 0 4px 10px rgba(0,0,0,0.4); }
+.pat-btn:hover { opacity: 0.9; }
+.shana { background: #b91c1c; /* Темно-червоний колір кнопки Шана */ }
+.slava { background: #2563eb; /* Синій насичений колір кнопки Слава */ border: 1px solid #60a5fa; /* Блакитний світлий обводок кнопки Слава */ }
+.trivoga { background: #ea580c; /* Помаранчевий сигнальний колір кнопки Тривога */ }
+
+/* АТРИБУТИ ПІДВАЛУ (СИНХРОНІЗОВАНО З ВІКНАМИ САЙТУ) */
+footer { 
+    text-align: center; padding: 2rem 1rem; 
+    background: rgba(10, 14, 23, 0.25); /* Ультра-прозоре чорне тло підвалу (25%) */
+    backdrop-filter: var(--blur-effect); -webkit-backdrop-filter: var(--blur-effect);
+    border-top: 1px solid var(--panel-border); font-size: 0.85rem; 
+    color: #ffffff; /* Білий колір копірайту */
+    line-height: 1.6; opacity: 0.25; transition: opacity 0.3s ease;
+}
+footer:hover { opacity: 1; /* Повне проявлення підвалу при наведенні курсору */ }
+footer a { color: var(--accent-yellow); text-decoration: none; font-weight: bold; }
+footer a:hover { text-decoration: underline; }
+
+/* Ігрове модальне вікно */
+.modal { display: none; position: fixed; z-index: 100; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.85); /* Глибоке чорне затемнення екрана гри */ }
+.modal-content { 
+    background-color: rgba(21, 27, 44, 0.85); /* Напівпрозоре темно-синє ігрове вікно */
+    border: 1px solid var(--panel-border); backdrop-filter: var(--blur-effect); -webkit-backdrop-filter: var(--blur-effect);
+    margin: 10% auto; padding: 2.5rem 2rem; border-radius: 16px; width: 80%; max-width: 450px; position: relative; text-align: center; box-shadow: 0 0 40px rgba(0,0,0,0.7); 
+}
+.close-btn { position: absolute; right: 1.5rem; top: 1rem; font-size: 2rem; cursor: pointer; color: #64748b; /* Сірий колір хрестика виходу */ }
+.close-btn:hover { color: #ffffff; }
+
+/* --- НОВЕ ПОВНІСТЮ ПРОЗОРЕ ВІКНО З ПОМАРАНЧЕВИМ НЕОНОМ (З'ЯВЛЯЄТЬСЯ ПРИ HOVER) --- */
+/* --- ЗМІНА У STYLE.CSS (ЗАМІНИТИ ТІЛЬКИ ЦЕЙ БЛОК .neon-version-popup) --- */
+
+/* Нове прозоре вікно з помаранчевим неоном та темним захисним фоном */
+/* --- ЗМІНА У STYLE.CSS (ЗАМІНИТИ БЛОКИ ВІКНА ТА МАСКИ ДЛЯ ПЛАВНОСТІ 1 СЕКУНДА) --- */
+
+/* Прозоре вікно з помаранчевим неоном, темним фоном та плавною анімацією 1 секунда */
+.neon-version-popup {
+    position: absolute;
+    top: calc(100% + 12px); /* Зсув під кнопку */
+    right: 0;
+    width: 320px;
+    padding: 1.5rem;
+    border-radius: 12px;
+    
+    /* Піднімаємо вікно на найвищий рівень, щоб воно лягало ПОВЕРХ усіх написів на сайті */
+    z-index: 99999; 
+    
+    background: rgba(61, 104, 204, 0.65); /* Напівпрозоре глибоке темне тло */
+    backdrop-filter: blur(28px);
+    -webkit-backdrop-filter: blur(28px);
+    border: 1px solid var(--orange-neon-glow); /* Помаранчева неонова рамка вікна */
+    box-shadow: 0 15px 40px rgba(0, 0, 0, 0.8), 0 0 20px rgba(250, 94, 10, 0.962);
+    
+    /* Стан приховано за замовчуванням */
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(15px);
+    
+    /* НАЛАШТУВАННЯ ПЛАВНОСТІ: встановлено 1s (1 секунда) для появи та зникання */
+    transition: opacity 1s cubic-bezier(0.4, 0, 0.2, 1), 
+                visibility 1s cubic-bezier(0.4, 0, 0.2, 1), 
+                transform 1s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* Повноекранна маска затемнення з плавною анімацією 1 секунда */
+.screen-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background: rgba(0, 0, 0, 0.65); /* Рівномірне глибоке чорне затемнення на 65% */
+    z-index: 90; /* Закриває постер, але залишає вікно версії зверху */
+    
+    /* Стан приховано за замовчуванням */
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    
+    /* НАЛАШТУВАННЯ ПЛАВНОСТІ: встановлено 1s (1 секунда) для плавного темнішання сайту */
+    transition: opacity 1s ease-in-out, visibility 1s ease-in-out;
+}
+
+
+/* АКТИВАЦІЯ ПРОЯВЛЕННЯ ВІКНА ТА ЗАТЕМНЕННЯ ФОНУ ПРИ HOVER НА ЗОНУ ВЕРСІЇ */
+.version-trigger-zone:hover .neon-version-popup {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+}
+
+.version-trigger-zone:hover ~ .screen-overlay,
+body:has(.version-trigger-zone:hover) .screen-overlay {
+    opacity: 1;
+    visibility: visible;
+}
+
+/* ПОСТІЙНИЙ СЯЮЧИЙ ПОМАРАНЧЕВИЙ НЕОН ДЛЯ КОЖНОГО ТЕКСТОВОГО РЯДКА */
+.neon-line {
+    font-size: 0.9rem;
+    font-weight: 700;
+    margin-bottom: 0.6rem;
+    letter-spacing: 0.5px;
+    color: var(--orange-neon); /* Помаранчевий колір літер */
+    text-shadow: 0 0 6px var(--orange-neon-glow), 0 0 12px var(--orange-neon-glow); /* Постійний неон */
+}
+
+/* Плашка англійською мовою "KYIV UKRAINE 2026" */
+.neon-location-tag {
+    font-size: 0.95rem;
+    font-weight: 800;
+    margin-top: 1rem;
+    margin-bottom: 1.2rem;
+    letter-spacing: 1px;
+    padding-top: 0.6rem;
+    border-top: 1px solid rgba(234, 34, 12, 0.94); /* Помаранчева лінія розмежування */
+    color: var(--orange-neon); /* Помаранчевий колір літер */
+    text-shadow: 0 0 8px var(--orange-neon-glow), 0 0 16px var(--orange-neon-glow); /* Постійний неон */
+}
+
+/* Сітка для кнопок-логотипів ваших сайтів мережі */
+.logo-sites-grid {
+    display: flex;
+    gap: 0.75rem;
+}
+
+.logo-site-link {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.3rem;
+    padding: 0.6rem;
+    border-radius: 8px;
+    text-decoration: none;
+    font-size: 1.3rem;
+    background: rgba(15, 23, 42, 0.2); /* Повністю прозора основа кнопок */
+    border: 1px solid rgba(234, 90, 12, 0.7); /* Напівпрозорий помаранчевий контур */
+    transition: all 0.25s ease;
+}
+
+/* Постійний помаранчевий неон на міні-тексті під логотипами */
+.logo-mini-text {
+    font-size: 0.7rem;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    color: var(--orange-neon); /* Помаранчевий колір літер */
+    text-shadow: 0 0 5px var(--orange-neon-glow); /* Постійне підсвічування тексту лого */
+}
+
+/* Обробка наведення курсору на логотипи сайтів екосистеми */
+.logo-site-link:hover {
+    background: rgba(67, 234, 12, 0.846); /* Помаранчеве підсвічування кнопки при ховері */
+    border-color: var(--orange-neon);
+    box-shadow: 0 0 12px var(--orange-neon-glow);
+    transform: translateY(-2px);
+}
+
+/* --- v1.1.2: КНОПКИ ХАБУ (замість карток ігор) --- */
+.hub-menu {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1.5rem;
+    padding: 3rem 2rem;
+    flex: 1;
+}
+
+.hub-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-width: 200px;
+    padding: 0.75rem 1.5rem;
+    border-radius: 12px;
+    text-decoration: none;
+    font-family: inherit;
+    font-size: 1rem;
+    font-weight: 700;
+    color: #d31919;
+    cursor: pointer;
+    background: rgba(15, 23, 42, 0.35); /* Напівпрозоре темне скло */
+    border: 1px solid rgba(34, 197, 94, 0.35); /* Тонка зелена рамка у спокої */
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+    transition: all 0.3s ease-in-out;
+}
+/* Наведення: зовнішній зелений неон, як у кнопок-логотипів */
+.hub-btn:hover {
+    background: rgba(22, 163, 74, 0.2);
+    border-color: #22c55e;
+    box-shadow: 0 0 20px rgba(107, 240, 25, 0.951), 0 0 35px rgba(34, 197, 94, 0.4);
+    transform: translateY(-4px);
+}
+.hub-btn:focus-visible { outline: 2px solid #28f674; outline-offset: 3px; }
+.hub-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; box-shadow: none; }
+.hub-btn-small { min-width: 160px; padding: 0.6rem 1.2rem; font-size: 0.95rem; }
+
+/* --- v1.1.2: ПІДСТОРІНКИ (коментарі, донати) --- */
+body.sub-page { padding-top: 0; }
+
+.sub-wrap {
+    width: 100%;
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 2rem 1rem 3rem;
+    box-sizing: border-box;
+}
+
+.back-link {
+    display: inline-block;
+    margin-bottom: 1.2rem;
+    color: var(--accent-yellow);
+    text-decoration: none;
+    font-weight: bold;
+}
+.back-link:hover { text-decoration: underline; }
+
+.glass-panel {
+    background: rgba(10, 15, 30, 0.45);
+    border: 1px solid var(--panel-border);
+    border-radius: 16px;
+    padding: 1.75rem;
+    margin-bottom: 1.5rem;
+    backdrop-filter: var(--blur-effect);
+    -webkit-backdrop-filter: var(--blur-effect);
+    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.6);
+}
+
+.sub-title { margin: 0 0 0.6rem 0; font-size: 1.8rem; color: var(--accent-yellow); }
+.sub-title-small { font-size: 1.3rem; }
+.sub-text { margin: 0 0 1.2rem 0; color: var(--text-muted); line-height: 1.5; }
+
+#comment-form label { display: block; margin: 0.9rem 0 0.35rem; font-weight: 600; color: #f1f5f9; }
+#comment-form input[type="email"],
+#comment-form textarea {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 0.7rem 0.9rem;
+    border-radius: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    background: rgba(15, 23, 42, 0.6);
+    color: #ffffff;
+    font-family: inherit;
+    font-size: 1rem;
+    resize: vertical;
+}
+#comment-form input:focus,
+#comment-form textarea:focus {
+    outline: none;
+    border-color: #22c55e;
+    box-shadow: 0 0 12px rgba(34, 197, 94, 0.5);
+}
+.char-counter { margin: 0.3rem 0 1rem; text-align: right; font-size: 0.8rem; color: #94a3b8; }
+
+/* Поле-пастка від ботів: поза екраном, не display:none */
+.hp-field { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+
+.form-status { margin-top: 0.9rem; min-height: 1.2rem; font-size: 0.95rem; }
+.form-status.ok { color: #22c55e; }
+.form-status.err { color: #f87171; }
+
+.comments-list { display: flex; flex-direction: column; gap: 0.9rem; }
+.comment-item {
+    padding: 0.9rem 1rem;
+    border-radius: 12px;
+    background: rgba(15, 23, 42, 0.5);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+}
+.comment-head { display: flex; justify-content: space-between; gap: 1rem; margin-bottom: 0.4rem; font-size: 0.85rem; }
+.comment-email { color: #93c5fd; font-weight: 600; }
+.comment-date { color: #94a3b8; }
+.comment-text { margin: 0; color: #ffffff; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+/* --- v1.1.3: КНОПКИ-КАРТКИ ХАБУ (за зразком кнопок екосистеми) --- */
+.hub-menu { gap: 2rem; padding-bottom: 4rem; }
+
+.hub-item { position: relative; }
+
+.hub-card {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    width: 300px;
+    min-height: 96px;
+    box-sizing: border-box;
+    padding: 0.9rem 1.2rem;
+    border-radius: 16px;
+    text-decoration: none;
+    color: #ffffff;
+    background: rgba(15, 23, 42, 0.45); /* Темне напівпрозоре тло */
+    border: 1px solid rgba(255, 255, 255, 0.12); /* Тонка приглушена рамка */
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+    transition: all 0.3s ease-in-out;
+}
+
+/* Наведення / фокус з клавіатури: зелений неон + підйом */
+.hub-card:hover,
+.hub-card:focus-visible {
+    border-color: #1af56a; /* Яскраво-зелена рамка */
+    background: rgba(22, 163, 74, 0.12);
+    box-shadow: 0 0 20px rgba(34, 197, 94, 0.8), 0 0 35px rgba(34, 197, 94, 0.4);
+    transform: translateY(-4px);
+    outline: none;
+}
+
+.hub-card-icon {
+    flex: 0 0 56px;
+    width: 56px;
+    height: 56px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.9rem;
+    border-radius: 12px;
+    background: rgba(0, 255, 242, 0.7);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.hub-card-title { font-size: 1.3rem; font-weight: 800; line-height: 1.2; }
+
+/* --- v1.1.3: ІНФО-ПАНЕЛЬ ПІД КНОПКОЮ (з'являється при наведенні) --- */
+.hub-popup {
+    position: absolute;
+    top: calc(100% + 12px);
+    left: 0;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 1.1rem 1.3rem;
+    border-radius: 16px;
+    z-index: 30;
+    background: rgba(10, 14, 23, 0.92);
+    border: 1px solid rgba(34, 197, 94, 0.6); /* Зелена неонова рамка */
+    box-shadow: 0 15px 40px rgba(0, 0, 0, 0.8), 0 0 20px rgba(34, 197, 94, 0.35);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+
+    /* Стан за замовчуванням: прихована */
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(10px);
+    pointer-events: none;
+    transition: opacity 0.3s ease-in-out, visibility 0.3s ease-in-out, transform 0.3s ease-in-out;
+}
+
+.hub-popup-title {
+    margin-bottom: 0.6rem;
+    font-size: 1.2rem;
+    font-weight: 800;
+    color: #22c55e;
+    text-shadow: 0 0 8px rgba(34, 197, 94, 0.6);
+}
+
+.hub-popup ul { margin: 0; padding-left: 1.2rem; }
+.hub-popup li { margin-bottom: 0.4rem; font-size: 0.95rem; line-height: 1.45; color: #e2e8f0; }
+.hub-popup li:last-child { margin-bottom: 0; }
+
+/* Показуємо панель лише на пристроях, де є наведення мишкою */
+@media (hover: hover) {
+    .hub-item:hover .hub-popup,
+    .hub-item:focus-within .hub-popup {
+        opacity: 1;
+        visibility: visible;
+        transform: translateY(0);
+    }
+}
+
+/* --- v1.1.4: ЗМІННІ --- */
+:root {
+    --fade-time: 1.2s;               /* Час плавної появи/зникнення всіх вікон */
+    --orange-text: #ff7a18;          /* Яскраво-помаранчевий неон для тексту */
+    --orange-text-glow: rgba(255, 122, 24, 0.85);
+}
+
+/* --- ПРАВКА 3: ПЛАВНІСТЬ ВСІХ ВСПЛИВАЮЧИХ ВІКОН (тільки opacity, без зсуву) --- */
+.neon-version-popup {
+    transform: none;
+    transition: opacity var(--fade-time) ease-in-out, visibility var(--fade-time) ease-in-out;
+}
+.screen-overlay {
+    transition: opacity var(--fade-time) ease-in-out, visibility var(--fade-time) ease-in-out;
+}
+.hub-popup {
+    transform: none;
+    transition: opacity var(--fade-time) ease-in-out, visibility var(--fade-time) ease-in-out;
+}
+
+/* --- ПРАВКА 2: ЯСКРАВІША ПІДСВІТКА КНОПОК ХАБУ ТА БІЛЬШИЙ ОРЕОЛ --- */
+.hub-card:hover,
+.hub-card:focus-visible {
+    border-color: #4ade80; /* Світліша зелена рамка */
+    background: rgba(34, 197, 94, 0.22);
+    box-shadow: 0 0 30px rgba(74, 222, 128, 0.95), 0 0 60px rgba(34, 197, 94, 0.6), 0 0 100px rgba(34, 197, 94, 0.4);
+}
+
+/* --- ПРАВКА 4: ПОМАРАНЧЕВИЙ НЕОН ТІЛЬКИ ДЛЯ КНОПКИ ВЕРСІЇ --- */
+.version-badge { cursor: pointer; transition: all 0.3s ease-in-out; }
+.version-trigger-zone:hover .version-badge {
+    border-color: #ff7a18;
+    color: #ff7a18;
+    background: rgba(234, 88, 12, 0.2);
+    box-shadow: 0 0 14px rgba(255, 122, 24, 0.9), 0 0 28px rgba(234, 88, 12, 0.6);
+    text-shadow: 0 0 6px rgba(255, 122, 24, 0.8);
+}
+
+/* --- ПРАВКА 1: ПІДСТОРІНКИ — ПОМАРАНЧЕВИЙ НЕОНОВИЙ ТЕКСТ --- */
+body.sub-page,
+.sub-page .sub-title,
+.sub-page .sub-text,
+.sub-page #comment-form label,
+.sub-page .char-counter,
+.sub-page .comment-email,
+.sub-page .comment-date,
+.sub-page .comment-text {
+    body.sub-page, .sub-page .sub-title, .sub-page .sub-text, .sub-page #comment-form label, .sub-page .char-counter, .sub-page .comment-email, .sub-page .comment-date, .sub-page .comment-text {
+    color: #ddff18e6;
+    text-shadow: 0 0 6px var(--orange-text-glow), -3px 7px 2px rgba(255, 122, 24, 0.55);
+
+}  
+}
+
+.sub-page #comment-form input[type="email"],
+.sub-page #comment-form textarea {
+    color: var(--orange-text);
+    caret-color: var(--orange-text);
+    text-shadow: 0 0 5px rgba(255, 141, 60, 0.6);
+}
+.sub-page #comment-form input::placeholder,
+.sub-page #comment-form textarea::placeholder {
+    color: rgba(255, 122, 24, 0.5);
+    text-shadow: none;
+}
+
+/* --- КНОПКА «← ДО ХАБУ»: ПРИКЛЕЄНА, СКЛО, ЗЕЛЕНИЙ ХОВЕР --- */
+.sub-page .sub-wrap { padding-top: 5rem; }
+
+.sub-page .back-link {
+    position: fixed;
+    top: 1rem;
+    left: 1rem;
+    z-index: 100;
+    display: inline-flex;
+    align-items: center;
+    margin: 0;
+    padding: 0.6rem 1.1rem;
+    border-radius: 12px;
+    text-decoration: none;
+    font-weight: 700;
+    color: #50ff62;
+    background: rgba(239, 19, 19, 0.659); /* Скляне тло */
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+    transition: all 0.3s ease-in-out;
+}
+.sub-page .back-link:hover,
+.sub-page .back-link:focus-visible {
+    text-decoration: none;
+    outline: none;
+    border-color: #4ade80;
+    background: rgba(231, 247, 16, 0.723);
+    box-shadow: 0 0 20px rgba(74, 222, 128, 0.9), 0 0 40px rgba(34, 197, 94, 0.5);
+    transform: translateY(-3px);
+}
+
+/* --- ПРАВКА 5: ІКОНКА 💙 — БЛАКИТНИЙ НЕОН І ПУЛЬС 55 УДАРІВ/ХВ (60/55 = 1.0909 с) --- */
+.hub-heart {
+    display: inline-block;
+    transform-origin: center;
+    filter: drop-shadow(0 0 4px #f9f0fd) drop-shadow(0 0 10px #60a5fa);
+    animation: heartbeat-55 1.0909s infinite ease-in-out;
+}
+
+@keyframes heartbeat-55 {
+    0% { transform: scale(1); filter: drop-shadow(0 0 4px #b718fb) drop-shadow(0 0 10px #fa60f7); }
+    14% { transform: scale(1.25); filter: drop-shadow(0 0 8px #f61d65) drop-shadow(0 0 20px #e80303); }
+    28% { transform: scale(1); filter: drop-shadow(0 0 4px #ed2679) drop-shadow(0 0 10px #723ef5); }
+    42% { transform: scale(1.15); filter: drop-shadow(0 0 6px #e713d2) drop-shadow(0 0 15px #8c24f5); }
+    70% { transform: scale(1); filter: drop-shadow(0 0 4px #ec005b) drop-shadow(0 0 10px #b80af1); }
+    100% { transform: scale(1); filter: drop-shadow(0 0 4px #aa031c) drop-shadow(0 0 10px #ef1048); }
+}
+
+
+/* Якщо в системі увімкнено «зменшити рух»: пульс вимкнено, блакитне свічення лишається */
+@media (prefers-reduced-motion: reduce) {
+    .hub-heart { animation: none; }
+}
+
+/* --- v1.1.5: СІТКА КНОПОК ХАБУ 2×2 --- */
+.hub-menu {
+    display: grid;
+    grid-template-columns: repeat(2, 300px);
+    justify-content: center;
+    align-content: center;
+    align-items: start;
+    gap: 2rem;
+}
+
+@media (max-width: 700px) {
+    .hub-menu { grid-template-columns: min(300px, 100%); }
+}
+
+/* --- v1.1.5: ШИРШІ ІНФО-ПАНЕЛІ --- */
+.hub-popup {
+    width: 340px;
+    max-width: 92vw;
+}
+.hub-popup-title { font-size: 1.1rem; line-height: 1.3; }
+
+/* --- v1.1.5: «ЩЕ НЕ ЗАПУЩЕНО» — ЧЕРВОНИЙ НЕОН (кнопка + інфо-панель) --- */
+.hub-item--soon .hub-card:hover,
+.hub-item--soon .hub-card:focus-visible {
+    border-color: #f87171; /* Яскраво-червона рамка */
+    background: rgba(220, 38, 38, 0.22);
+    box-shadow: 0 0 30px rgba(248, 113, 113, 0.95), 0 0 60px rgba(239, 68, 68, 0.6), 0 0 100px rgba(239, 68, 68, 0.4);
+}
+
+.hub-item--soon .hub-popup {
+    border-color: rgba(248, 113, 113, 0.7);
+    box-shadow: 0 15px 40px rgba(0, 0, 0, 0.8), 0 0 20px rgba(239, 68, 68, 0.4);
+}
+.hub-item--soon .hub-popup-title {
+    color: #f87171;
+    text-shadow: 0 0 8px rgba(239, 68, 68, 0.7);
+}
+/* --- v1.1.6: ПЛАВНІ ПЕРЕХОДИ МІЖ СТОРІНКАМИ (0.75 с) --- */
+html { background: #0b0f19; } /* Темна основа, щоб не було білого спалаху */
+body { transition: opacity 0.75s ease-in-out; }
+html.bz-pre body { opacity: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+    body { transition: none; }
+    html.bz-pre body { opacity: 1; }
+}
+
+/* --- v1.1.6: ВЕРХНЯ ПАНЕЛЬ НА ПІДСТОРІНКАХ --- */
+body.sub-page { padding-top: 40px; }
+.sub-page .back-link { top: calc(40px + 0.9rem); }
+.sub-page .sub-wrap { padding-top: 5rem; }
+
+/* --- v1.1.6: МЕНЮ «АТМОСФЕРА» --- */
+.control-badge { cursor: pointer; user-select: none; }
+
+.atmo-zone { position: relative; display: inline-block; }
+
+.atmo-popup {
+    position: absolute;
+    top: calc(100% + 12px);
+    right: 0;
+    width: 300px;
+    max-width: 92vw;
+    box-sizing: border-box;
+    padding: 1.2rem;
+    border-radius: 12px;
+    z-index: 99999;
+    color: #cbd5e1;
+    background: rgba(10, 14, 23, 0.85);
+    backdrop-filter: blur(28px);
+    -webkit-backdrop-filter: blur(28px);
+    border: 1px solid rgba(59, 130, 246, 0.85); /* Блакитна неонова рамка */
+    box-shadow: 0 15px 40px rgba(0, 0, 0, 0.8), 0 0 20px rgba(59, 130, 246, 0.4);
+
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity var(--fade-time) ease-in-out, visibility var(--fade-time) ease-in-out;
+}
+.atmo-zone.is-open .atmo-popup {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+}
+
+.atmo-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-bottom: 0.9rem;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: #93c5fd;
+    text-shadow: 0 0 6px rgba(59, 130, 246, 0.6);
+}
+.atmo-row:last-child { margin-bottom: 0; }
+.atmo-row.atmo-col { flex-direction: column; align-items: stretch; gap: 0.4rem; }
+
+.atmo-popup input[type="checkbox"] { width: 18px; height: 18px; accent-color: #3b82f6; cursor: pointer; }
+.atmo-popup input[type="range"] { width: 100%; accent-color: #3b82f6; cursor: pointer; }
+.atmo-popup select {
+    width: 100%;
+    padding: 0.45rem 0.6rem;
+    border-radius: 8px;
+    border: 1px solid rgba(59, 130, 246, 0.5);
+    background: rgba(15, 23, 42, 0.8);
+    color: #ffffff;
+    font-family: inherit;
+    font-size: 0.9rem;
+}
+.atmo-popup select:focus { outline: none; border-color: #3b82f6; box-shadow: 0 0 10px rgba(59, 130, 246, 0.6); }
+.atmo-popup select:disabled { opacity: 0.6; }
+
+/* --- v1.1.6: ВІКНО ВЕРСІЇ — КЛІКАБЕЛЬНА ПОШТА, МІСТОК, ДОТИК --- */
+.neon-mail { display: block; text-decoration: none; cursor: pointer; }
+.neon-mail:hover,
+.neon-mail:focus-visible {
+    color: #ff9a4d;
+    text-decoration: underline;
+    text-shadow: 0 0 8px rgba(255, 154, 77, 0.95), 0 0 18px rgba(234, 88, 12, 0.8);
+    outline: none;
+}
+
+/* Невидимий «місток» між бейджем і вікном: вікно не зникає, поки курсор іде до нього */
+.neon-version-popup::before {
+    content: "";
+    position: absolute;
+    top: -14px;
+    left: 0;
+    right: 0;
+    height: 14px;
+}
+
+/* Відкриття дотиком (пристрої без наведення) */
+.version-trigger-zone.is-open .neon-version-popup {
+    opacity: 1;
+    visibility: visible;
+}
+body.version-open .screen-overlay {
+    opacity: 1;
+    visibility: visible;
+}
+
+/* Кнопки-логотипи у вікні версії (потрібні й на підсторінках) */
+.logo-site-link-custom {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 12px;
+    border-radius: 12px;
+    text-decoration: none;
+    background: rgba(15, 23, 42, 0.3);
+    border: 1px solid rgba(234, 88, 12, 0.35);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+    transition: all 0.3s ease-in-out;
+}
+.logo-site-link-custom:hover {
+    background: rgba(22, 163, 74, 0.2);
+    border-color: #4ade80;
+    box-shadow: 0 0 30px rgba(74, 222, 128, 0.95), 0 0 60px rgba(34, 197, 94, 0.6), 0 0 100px rgba(34, 197, 94, 0.4);
+    transform: translateY(-4px);
+}
+
+/* --- v1.1.6: СТРІЧКА НОВИН ВНИЗУ СТОРІНОК --- */
+.news-ticker {
+    position: fixed;
+    left: 0;
+    bottom: 0;
+    width: 100%;
+    height: 40px;
+    box-sizing: border-box;
+    z-index: 80;
+    display: flex;
+    align-items: center;
+    overflow: hidden;
+    background: rgba(15, 23, 42, 0.6);
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+    border-top: 1px solid rgba(34, 197, 94, 0.5);
+    box-shadow: 0 -4px 20px rgba(34, 197, 94, 0.25);
+
+    /* Стан за замовчуванням: сховано внизу; розгортається знизу вгору за 1.2 с */
+    transform: translateY(100%);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: transform var(--fade-time) ease-in-out, opacity var(--fade-time) ease-in-out, visibility var(--fade-time) ease-in-out;
+}
+.news-ticker.is-visible {
+    transform: none;
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+}
+
+.news-track {
+    display: inline-flex;
+    white-space: nowrap;
+    will-change: transform;
+    animation: bz-news-scroll 60s linear infinite;
+}
+.news-ticker:hover .news-track { animation-play-state: paused; } /* Пауза при наведенні */
+
+.news-group { display: inline-flex; }
+
+@keyframes bz-news-scroll {
+    from { transform: translateX(0); }
+    to   { transform: translateX(-50%); }
+}
+
+.news-item {
+    display: inline-flex;
+    align-items: center;
+    padding: 0 0.5rem;
+    color: #ffffff;
+    text-decoration: none;
+    font-size: 0.9rem;
+}
+.news-item::after { content: "•"; margin-left: 1.5rem; color: #22c55e; }
+a.news-item:hover { color: #4ade80; text-shadow: 0 0 8px rgba(74, 222, 128, 0.8); }
+
+.news-src {
+    margin-right: 0.5rem;
+    font-weight: 800;
+    color: #22c55e;
+    text-shadow: 0 0 6px rgba(34, 197, 94, 0.7);
+}
+
+/* Відступ знизу, щоб стрічка не закривала футер */
+body.news-on { padding-bottom: 40px; }
+
+@media (prefers-reduced-motion: reduce) {
+    .news-track { animation: none; }
+    .news-ticker { overflow-x: auto; }
+}
+
+/* --- v1.1.8: КНОПКИ ХАБУ У ДВОХ РЯДАХ (замінює сітку 2×2 з v1.1.5) --- */
+.hub-menu {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2rem;
+}
+
+.hub-row {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 2rem;
+}
+
+.hub-item { max-width: 100%; }
+.hub-card { max-width: 100%; }
+
+/* --- v1.1.8: ФОНИ СТОРІНОК «КІНОСКОП» І «МУЛЬТОСКОП» --- */
+body.page-kinoskop::before,
+body.page-multoskop::before {
+    position: fixed;
+    filter: none; /* без яскравості/контрасту, як на головній */
+}
+
+body.page-kinoskop::before {
+    background: linear-gradient(180deg, rgba(11, 15, 25, 0.35) 0%, rgba(11, 15, 25, 0.55) 100%),
+                url('sky/backfilm.png') no-repeat center center;
+    background-size: cover;
+}
+
+body.page-multoskop::before {
+    background: linear-gradient(180deg, rgba(11, 15, 25, 0.35) 0%, rgba(11, 15, 25, 0.55) 100%),
+                url('sky/skymult.png') no-repeat center center;
+    background-size: cover;
+}
+
+/* --- v1.1.7: МЕНЮ «АТМОСФЕРА» — ВІДКРИТТЯ ПРИ НАВЕДЕННІ --- */
+
+/* Невидимий «місток» між бейджем і вікном: меню не зникає, поки курсор іде до нього */
+.atmo-popup::before {
+    content: "";
+    position: absolute;
+    top: -14px;
+    left: 0;
+    right: 0;
+    height: 14px;
+}
+
+/* Наведення мишкою (лише пристрої з наведенням) */
+@media (hover: hover) {
+    .atmo-zone:hover .atmo-popup {
+        opacity: 1;
+        visibility: visible;
+        pointer-events: auto;
+    }
+}
+
+/* Фокус з клавіатури (Tab) та закріплення, поки відкрито список композицій */
+.atmo-zone:has(:focus-visible) .atmo-popup,
+.atmo-zone.is-pinned .atmo-popup {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+}
+
+/* Esc: приховати меню, доки курсор не покине зону */
+html .atmo-zone.is-suppressed .atmo-popup {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+}
+
+/* --- v1.1.7: ОПИС САЙТІВ ПРИ НАВЕДЕННІ НА ЛОГОТИПИ У ВІКНІ ВЕРСІЇ --- */
+.logo-item {
+    flex: 1;
+    position: relative;
+    display: flex;
+}
+
+.logo-popup {
+    position: absolute;
+    top: calc(100% + 10px);
+    left: 0;
+    width: 280px;
+    max-width: 85vw;
+    box-sizing: border-box;
+    padding: 1rem 1.1rem;
+    border-radius: 14px;
+    z-index: 5;
+    background: rgba(10, 14, 23, 0.95);
+    border: 1px solid rgba(34, 197, 94, 0.6); /* Зелена неонова рамка */
+    box-shadow: 0 15px 40px rgba(0, 0, 0, 0.8), 0 0 20px rgba(34, 197, 94, 0.35);
+
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity var(--fade-time) ease-in-out, visibility var(--fade-time) ease-in-out;
+}
+/* Правий логотип: панель вирівняна по правому краю, щоб не виходила за екран */
+.logo-item:last-child .logo-popup { left: auto; right: 0; }
+
+.logo-popup-title {
+    font-size: 1.1rem;
+    font-weight: 800;
+    color: #22c55e;
+    text-shadow: 0 0 8px rgba(34, 197, 94, 0.6);
+}
+.logo-popup-sub { margin: 0.2rem 0 0.6rem; font-size: 0.85rem; color: #94a3b8; }
+.logo-popup ul { margin: 0; padding-left: 1.1rem; }
+.logo-popup li { margin-bottom: 0.35rem; font-size: 0.85rem; line-height: 1.4; color: #e2e8f0; }
+.logo-popup li:last-child { margin-bottom: 0; }
+
+/* Показуємо лише на пристроях з наведенням */
+@media (hover: hover) {
+    .logo-item:hover .logo-popup {
+        opacity: 1;
+        visibility: visible;
+    }
+}
+
+/* --- v1.1.9: НЕПРОЗОРІШЕ ТЛО ВІКОН ВЕРСІЇ ТА «АТМОСФЕРА» ---
+   Вікна лежать усередині верхньої панелі, тому розмиття (backdrop-filter) не бачить
+   сторінку під ними. Майже непрозоре тло не дає кнопкам просвічувати крізь текст. */
+.neon-version-popup { background: rgba(10, 14, 23, 0.94); }
+.atmo-popup { background: rgba(10, 14, 23, 0.94); }
