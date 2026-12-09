@@ -1,6 +1,6 @@
-﻿User-agent: *
+User-agent: *
 Allow: /
 Disallow: /admin.html
 Disallow: /adminbackup/
 
-Sitemap: https://github.io
+Sitemap: https://antiruskontrol.github.io/BanderiZZation/sitemap.xml
