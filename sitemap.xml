@@ -1,12 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://sitemaps.org" xmlns:image="http://google.com">
   <url>
-    <loc>https://antiruskontrol.github.io/BanderiZZation/admin.html</loc>
-    <lastmod>2026-12-09</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.80</priority>
-  </url>
-  <url>
     <loc>https://antiruskontrol.github.io/BanderiZZation/comments.html</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>always</changefreq>
