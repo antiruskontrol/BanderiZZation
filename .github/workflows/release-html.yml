@@ -1,4 +1,4 @@
-name: Automated Weather Application Release
+﻿name: Automated BanderiZZation Release
 
 on:
   push:
@@ -37,21 +37,21 @@ jobs:
       # 2. Створюємо ZIP архів
       - name: Create Release ZIP Archive
         run: |
-          zip -r weather-ukraine-v${{ env.APP_VERSION }}.zip . -x "*.git*" ".github*"
+          zip -r banderizzation-v${{ env.APP_VERSION }}.zip . -x "*.git*" ".github*"
 
       # 3. Публікуємо актуальний реліз вебдодатка разом із створеним архівом
       - name: Update GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          files: weather-ukraine-v${{ env.APP_VERSION }}.zip
-          name: WeatherInUkraine Build v${{ env.APP_VERSION }}
+          files: banderizzation-v${{ env.APP_VERSION }}.zip
+          name: BanderiZZation Build v${{ env.APP_VERSION }}
           tag_name: latest
           make_latest: "true"
           prerelease: false
           overwrite: true
           body: |
-            ## 🌤️ Актуальна стабільна збірка додатка WeatherInUkraine
-            Поточна версія сторінки: **v${{ env.APP_VERSION }}** (WeatherScope Pro).
+            ## 🌤️ Актуальна стабільна збірка платформи BanderiZZation!
+            Поточна версія сторінки: **v${{ env.APP_VERSION }}**.
 
             ⏱️ _Останні зміни: ${{ github.event.head_commit.message }} (коміт ${{ github.sha }})_
 
@@ -60,3 +60,4 @@ jobs:
             Ви можете завантажити його для локального тестування або розгортання вебсторінки на власному хостингу.
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
