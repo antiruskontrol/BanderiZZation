@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="uk">
 <head>
     <meta charset="UTF-8">
@@ -141,6 +141,7 @@
         /* Модальне вікно редагування */
         #editModal { z-index: 1100; }
     </style>
+    <link rel="stylesheet" href="studio.css">
 </head>
 <body>
 
@@ -164,6 +165,7 @@
     <div class="header-actions">
         <h2>📦 Завантаження контенту</h2>
         <div>
+            <button class="btn-manage" id="openStudioBtn" style="background:#8b5cf6;margin-right:8px;">🎬 Відеостудія</button>
             <button class="btn-manage" id="openManageBtn">🗑️ Керування</button>
             <button class="btn-logout" id="logoutBtn">Вийти</button>
         </div>
@@ -236,7 +238,10 @@
                 <p id="editStatus" style="font-size: 0.9rem; margin-top: 10px;"></p>
             </div>
         </div>
-       <script type="module">
+        </div>
+    </div>
+
+<script type="module">
     import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
     const SUPABASE_URL = 'https://bmwzzvrmkupwimhvzzqe.supabase.co';
     const SUPABASE_ANON_KEY = 'sb_publishable_AlkDR5OTAyQjce5VYnLFOg_RlENaNLu';
@@ -775,5 +780,6 @@
     });
 </script>
 
+    <script src="studio.js"></script>
 </body>
 </html>
