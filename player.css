@@ -509,3 +509,30 @@ body.player-open { overflow: hidden; }
     width: 68px;
   }
 }
+
+/* === РОЗТЯГУВАННЯ ВІДЕО НА ВЕСЬ ЕКРАН КІНЕСКОПА === */
+.crt-screen-frame {
+  display: flex;
+  flex-direction: column;
+  padding: 4px !important;
+}
+
+.crt-screen-frame .video-wrapper {
+  position: relative !important;
+  width: 100% !important;
+  height: 100% !important;
+  aspect-ratio: 4 / 3;
+  min-height: 360px;
+  margin: 0 !important;
+  padding: 0 !important;
+  flex: 1;
+}
+
+.crt-screen-frame #playerIframe {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  border: none !important;
+  object-fit: cover;
+}
