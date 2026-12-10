@@ -264,7 +264,44 @@ function start() {
         if (iframe) iframe.src = 'about:blank';
 
         titleEl.textContent = data.title || 'Без назви';
-        descEl.textContent = data.description || '';
+        const rawDesc = data.description || '';
+        const maskMatch = rawDesc.match(/<!--BZ_MASKS:(\{[\s\S]*?\})-->/);
+        descEl.textContent = rawDesc.replace(/<!--BZ_MASKS:\{[\s\S]*?\}-->/g, '').trim();
+
+        const wrapperEl = iframe ? iframe.parentElement : null;
+        if (wrapperEl) {
+            let mLayer = document.getElementById('playerMasksLayer');
+            if (!mLayer) {
+                mLayer = document.createElement('div');
+                mLayer.id = 'playerMasksLayer';
+                wrapperEl.appendChild(mLayer);
+            }
+            mLayer.innerHTML = '';
+            if (maskMatch) {
+                try {
+                    const cfg = JSON.parse(maskMatch[1]);
+                    (cfg.delogo || []).forEach(m => {
+                        const div = document.createElement('div');
+                        div.className = 'player-blur-mask';
+                        div.style.left = m.x + '%';
+                        div.style.top = m.y + '%';
+                        div.style.width = m.w + '%';
+                        div.style.height = m.h + '%';
+                        mLayer.appendChild(div);
+                    });
+                    if (cfg.ourLogo) {
+                        const wm = document.createElement('img');
+                        wm.src = 'banderlogo.png';
+                        wm.className = 'player-our-watermark';
+                        wm.style.left = cfg.ourLogo.x + '%';
+                        wm.style.top = cfg.ourLogo.y + '%';
+                        wm.style.width = cfg.ourLogo.w + '%';
+                        wm.style.opacity = cfg.ourLogo.opacity || 0.85;
+                        mLayer.appendChild(wm);
+                    }
+                } catch (e) { console.warn('[BZ-PLAYER] Помилка масок:', e); }
+            }
+        }
         viewsEl.textContent = data.views || 0;
         likesEl.textContent = data.likes || 0;
 

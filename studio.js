@@ -435,3 +435,275 @@ copyStatus.textContent = "Скопіюй команду з поля вище т�
 
 
 
+
+// ===================================================================
+// ПОВНОЕКРАННИЙ РЕДАКТОР ВИДАЛЕННЯ ЛОГОТИПІВ (ESC / ENTER) + ЗБЕРЕЖЕННЯ
+// ===================================================================
+(function initFullscreenDelogo() {
+  const studioModal = document.getElementById("videoStudioModal");
+  const studioVideo = document.getElementById("studioVideo");
+  const addDelogoBtn = document.getElementById("addDelogoBtn");
+  const studioOverlay = document.getElementById("studioOverlay");
+  const copyStatus = document.getElementById("studioCopyStatus");
+  if (!studioModal || !studioVideo || !addDelogoBtn) return;
+
+  // Змінюємо текст кнопки та додаємо кнопку збереження для плеєра сайту
+  addDelogoBtn.textContent = "✂️ Видалити лого (На весь екран)";
+  const genBtn = document.getElementById("genFfmpegBtn");
+  const saveToSiteBtn = document.createElement("button");
+  saveToSiteBtn.type = "button";
+  saveToSiteBtn.className = "studio-btn green";
+  saveToSiteBtn.style.flex = "1";
+  saveToSiteBtn.textContent = "💾 Застосувати блюр у плеєрі сайту";
+  if (genBtn && genBtn.parentElement) {
+    genBtn.parentElement.appendChild(saveToSiteBtn);
+  }
+
+  // Створюємо повноекранне вікно
+  const fsWrap = document.createElement("div");
+  fsWrap.id = "fsDelogoOverlay";
+  fsWrap.innerHTML =
+    "<div class='fs-delogo-toolbar'>" +
+      "<div class='fs-delogo-hint'>🖱️ Обведи логотип мишкою → натисни <kbd>Enter</kbd> щоб заблюрити (<kbd>Esc</kbd> — відміна)</div>" +
+      "<div style='display:flex;gap:8px;flex-wrap:wrap;'>" +
+        "<button type='button' class='studio-btn yellow' id='fsAddMoreBtn'>+ Видалити ще лого</button>" +
+        "<button type='button' class='studio-btn gray' id='fsClearAllBtn'>Очистити всі</button>" +
+        "<button type='button' class='studio-btn green' id='fsDoneBtn'>✅ Готово (повернутись в адмінку)</button>" +
+      "</div>" +
+    "</div>" +
+    "<div class='fs-delogo-stage' id='fsDelogoStage'>" +
+      "<canvas id='fsDelogoCanvas'></canvas>" +
+      "<div id='fsDelogoBoxesLayer'></div>" +
+    "</div>";
+  document.body.appendChild(fsWrap);
+
+  const fsStage = document.getElementById("fsDelogoStage");
+  const fsCanvas = document.getElementById("fsDelogoCanvas");
+  const fsLayer = document.getElementById("fsDelogoBoxesLayer");
+  const ctx = fsCanvas.getContext("2d");
+
+  let savedMasks = []; // [{x, y, w, h} у відсотках]
+  let draftBox = null;
+  let isDrawing = false;
+  let sx = 0, sy = 0;
+
+  function syncLayerSize() {
+    const r = fsCanvas.getBoundingClientRect();
+    fsLayer.style.width = r.width + "px";
+    fsLayer.style.height = r.height + "px";
+  }
+
+  function renderFsBoxes() {
+    fsLayer.innerHTML = "";
+    savedMasks.forEach((m, idx) => {
+      const box = document.createElement("div");
+      box.className = "fs-mask-box confirmed";
+      box.style.left = m.x + "%";
+      box.style.top = m.y + "%";
+      box.style.width = m.w + "%";
+      box.style.height = m.h + "%";
+
+      const del = document.createElement("button");
+      del.type = "button";
+      del.className = "fs-mask-del";
+      del.textContent = "✕";
+      del.onclick = (e) => {
+        e.stopPropagation();
+        savedMasks.splice(idx, 1);
+        renderFsBoxes();
+      };
+      box.appendChild(del);
+      fsLayer.appendChild(box);
+    });
+  }
+
+  function syncMasksToMainStudio() {
+    if (!studioOverlay) return;
+    studioOverlay.querySelectorAll(".studio-box.delogo").forEach(el => el.remove());
+    savedMasks.forEach(m => {
+      const el = document.createElement("div");
+      el.className = "studio-box delogo";
+      el.style.left = m.x + "%";
+      el.style.top = m.y + "%";
+      el.style.width = m.w + "%";
+      el.style.height = m.h + "%";
+      el.innerHTML = "<span>Блюр лого</span>";
+      studioOverlay.appendChild(el);
+    });
+    if (copyStatus) {
+      copyStatus.textContent = "✅ Виділено зон блюру: " + savedMasks.length + ". Натисни «Застосувати блюр у плеєрі сайту»!";
+    }
+  }
+
+  function openFullscreenEditor() {
+    studioVideo.pause();
+    const vw = studioVideo.videoWidth || 1280;
+    const vh = studioVideo.videoHeight || 720;
+    fsCanvas.width = vw;
+    fsCanvas.height = vh;
+    ctx.fillStyle = "#000";
+    ctx.fillRect(0, 0, vw, vh);
+    try {
+      ctx.drawImage(studioVideo, 0, 0, vw, vh);
+    } catch (e) {
+      // Якщо відео з зовнішнього потоку без CORS canvas, показуємо темне поле з підказкою
+      ctx.fillStyle = "#0f172a";
+      ctx.fillRect(0, 0, vw, vh);
+      ctx.fillStyle = "#94a3b8";
+      ctx.font = "24px sans-serif";
+      ctx.fillText("Обведи місце логотипа (для живого кадру відкрий файл з диска)", 40, vh / 2);
+    }
+    fsWrap.style.display = "flex";
+    setTimeout(() => {
+      syncLayerSize();
+      renderFsBoxes();
+    }, 30);
+  }
+
+  function closeFullscreenEditor() {
+if (draftBox) { draftBox.remove(); draftBox = null; }
+isDrawing = false;
+fsWrap.style.display = "none";
+syncMasksToMainStudio();
+}
+// Перехоплюємо клік на кнопку видалення лого
+addDelogoBtn.addEventListener("click", (e) => {
+e.stopImmediatePropagation();
+openFullscreenEditor();
+}, true);
+window.addEventListener("resize", () => {
+if (fsWrap.style.display === "flex") syncLayerSize();
+});
+fsStage.addEventListener("mousedown", (e) => {
+if (e.target.classList.contains("fs-mask-del")) return;
+const r = fsLayer.getBoundingClientRect();
+if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) return;
+if (draftBox) { draftBox.remove(); draftBox = null; }
+isDrawing = true;
+sx = e.clientX - r.left;
+sy = e.clientY - r.top;
+draftBox = document.createElement("div");
+draftBox.className = "fs-mask-box";
+draftBox.style.left = (sx / r.width * 100).toFixed(2) + "%";
+draftBox.style.top = (sy / r.height * 100).toFixed(2) + "%";
+draftBox.style.width = "0%";
+draftBox.style.height = "0%";
+fsLayer.appendChild(draftBox);
+});
+window.addEventListener("mousemove", (e) => {
+if (!isDrawing || !draftBox) return;
+const r = fsLayer.getBoundingClientRect();
+const cx = Math.max(0, Math.min(r.width, e.clientX - r.left));
+const cy = Math.max(0, Math.min(r.height, e.clientY - r.top));
+const x = Math.min(sx, cx);
+const y = Math.min(sy, cy);
+const w = Math.abs(cx - sx);
+const h = Math.abs(cy - sy);
+draftBox.dataset.x = (x / r.width * 100).toFixed(2);
+draftBox.dataset.y = (y / r.height * 100).toFixed(2);
+draftBox.dataset.w = (w / r.width * 100).toFixed(2);
+draftBox.dataset.h = (h / r.height * 100).toFixed(2);
+draftBox.style.left = draftBox.dataset.x + "%";
+draftBox.style.top = draftBox.dataset.y + "%";
+draftBox.style.width = draftBox.dataset.w + "%";
+draftBox.style.height = draftBox.dataset.h + "%";
+});
+window.addEventListener("mouseup", () => {
+if (!isDrawing) return;
+isDrawing = false;
+});
+// Клавіші Enter (підтвердити блюр) та Esc (відміна)
+window.addEventListener("keydown", (e) => {
+if (fsWrap.style.display !== "flex") return;
+if (e.key === "Escape") {
+e.preventDefault();
+if (draftBox) {
+draftBox.remove();
+draftBox = null;
+isDrawing = false;
+} else {
+closeFullscreenEditor();
+}
+} else if (e.key === "Enter") {
+e.preventDefault();
+if (draftBox && parseFloat(draftBox.dataset.w || 0) > 0.5 && parseFloat(draftBox.dataset.h || 0) > 0.5) {
+savedMasks.push({
+x: parseFloat(draftBox.dataset.x),
+y: parseFloat(draftBox.dataset.y),
+w: parseFloat(draftBox.dataset.w),
+h: parseFloat(draftBox.dataset.h)
+});
+draftBox.remove();
+draftBox = null;
+renderFsBoxes();
+}
+}
+});
+document.getElementById("fsAddMoreBtn").addEventListener("click", () => {
+if (draftBox) { draftBox.remove(); draftBox = null; }
+});
+document.getElementById("fsClearAllBtn").addEventListener("click", () => {
+savedMasks = [];
+if (draftBox) { draftBox.remove(); draftBox = null; }
+renderFsBoxes();
+});
+document.getElementById("fsDoneBtn").addEventListener("click", closeFullscreenEditor);
+// Збереження масок блюру прямо в базу Supabase для вибраного фільму
+saveToSiteBtn.addEventListener("click", async () => {
+const activeItem = document.querySelector(".studio-lib-item.active");
+if (!activeItem) {
+if (copyStatus) copyStatus.textContent = "⚠️ Спочатку вибери фільм зі списку під плеєром, щоб зберегти для нього блюр!";
+return;
+}
+const labelText = activeItem.querySelector(".studio-lib-title").textContent;
+const matchFile = labelText.match(/\(([^)]+)\)$/);
+const fileName = matchFile ? matchFile[1] : "";
+const isCartoon = activeItem.querySelector(".studio-lib-badge").classList.contains("cartoons");
+const table = isCartoon ? "cartoons" : "movies";
+if (!fileName) return;
+saveToSiteBtn.disabled = true;
+saveToSiteBtn.textContent = "Зберігаємо...";
+const sbUrl = "https://bmwzzvrmkupwimhvzzqe." + "supabase.co";
+const sbKey = "sb_publishable_AlkDR5OTAyQjce5VYnLFOg_RlENaNLu";
+const headers = {
+apikey: sbKey,
+Authorization: "Bearer " + sbKey,
+"Content-Type": "application/json",
+Prefer: "return=representation"
+};
+try {
+const getRes = await fetch(sbUrl + "/rest/v1/" + table + "?videoFileName=eq." + encodeURIComponent(fileName) + "&select=id,description", { headers });
+const rows = await getRes.json();
+if (!rows || rows.length === 0) throw new Error("Запис не знайдено в базі");
+const rec = rows[0];
+const cleanDesc = (rec.description || "").replace(//g, "").trim();
+// Перевіряємо чи увімкнений наш логотип
+let ourLogoCfg = null;
+const ourEl = studioOverlay ? studioOverlay.querySelector(".studio-box.ourlogo") : null;
+if (ourEl) {
+ourLogoCfg = {
+x: parseFloat(ourEl.style.left),
+y: parseFloat(ourEl.style.top),
+w: parseFloat(ourEl.style.width),
+opacity: parseFloat(ourEl.style.opacity || 0.85)
+};
+}
+const payloadObj = { delogo: savedMasks, ourLogo: ourLogoCfg };
+const newDesc = (savedMasks.length === 0 && !ourLogoCfg)
+? cleanDesc
+: (cleanDesc + "\n").trim();
+const updRes = await fetch(sbUrl + "/rest/v1/" + table + "?id=eq." + rec.id, {
+method: "PATCH",
+headers,
+body: JSON.stringify({ description: newDesc })
+});
+if (!updRes.ok) throw new Error("Помилка оновлення бази");
+if (copyStatus) copyStatus.textContent = "✅ Готово! Плеєр на сайті тепер автоматично блюрить вибрані логотипи для цього фільму!";
+} catch (err) {
+if (copyStatus) copyStatus.textContent = "❌ Помилка збереження: " + err.message;
+} finally {
+saveToSiteBtn.disabled = false;
+saveToSiteBtn.textContent = "💾 Застосувати блюр у плеєрі сайту";
+}
+});
+})();

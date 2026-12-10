@@ -536,3 +536,20 @@ body.player-open { overflow: hidden; }
   border: none !important;
   object-fit: cover;
 }
+
+/* === ШАР ЗАБЛЮРЮВАННЯ ЧУЖИХ ЛОГОТИПІВ У ПЛЕЄРІ ГЛЯДАЧА === */
+#playerMasksLayer {
+    position: absolute; inset: 0; pointer-events: none; z-index: 3; overflow: hidden;
+}
+.player-blur-mask {
+    position: absolute;
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    background: rgba(15, 23, 42, 0.12);
+    border-radius: 6px;
+}
+.player-our-watermark {
+    position: absolute;
+    pointer-events: none;
+    object-fit: contain;
+}
