@@ -5,13 +5,11 @@
     box-shadow: 0 0 30px rgba(139, 92, 246, 0.45); overflow: hidden;
 }
 .studio-body {
-    display: grid; grid-template-columns: 1fr 290px; gap: 14px;
+    display: grid; grid-template-columns: minmax(0, 1fr) 260px; gap: 14px;
     padding: 12px 16px; overflow-y: auto; flex: 1; min-height: 0;
 }
 @media (max-width: 540px) { .studio-body { grid-template-columns: 1fr; } }
-.studio-left-col {
-    display: flex; flex-direction: column; min-height: 0;
-}
+.studio-left-col { display: flex; flex-direction: column; min-width: 0; min-height: 0; overflow: hidden; }
 .studio-stage-wrap {
     position: relative; background: #000; border: 1px solid #334155;
     border-radius: 10px; overflow: hidden; display: flex; align-items: center; justify-content: center;
@@ -42,10 +40,7 @@
     margin-bottom: 6px; gap: 6px; flex-shrink: 0;
 }
 .studio-lib-header h4 { margin: 0; color: #facc15; font-size: 0.85rem; }
-.studio-lib-list {
-    flex: 1; max-height: 24vh; overflow-y: auto; overscroll-behavior: contain;
-    display: flex; flex-direction: column; gap: 4px; padding-right: 4px;
-}
+.studio-lib-list { flex: 1; max-height: 22vh; overflow-y: auto; overflow-x: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 4px; padding-right: 4px; }
 .studio-lib-list::-webkit-scrollbar { width: 6px; }
 .studio-lib-list::-webkit-scrollbar-thumb { background: #475569; border-radius: 3px; }
 .studio-lib-item {
@@ -92,5 +87,6 @@
     width: 100%; height: 74px; font-family: Consolas, monospace; font-size: 0.76rem;
     background: #020617; color: #4ade80; border: 1px solid #334155; border-radius: 6px; padding: 6px;
 }
+
 
 
