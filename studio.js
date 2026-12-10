@@ -600,6 +600,9 @@ copyStatus.textContent = "Скопіюй команду з поля вище т�
   }
 
   function closeFullscreenEditor() {
+    if (draftBox && parseFloat(draftBox.dataset.w || 0) > 0.5 && parseFloat(draftBox.dataset.h || 0) > 0.5) {
+      savedMasks.push({ x: parseFloat(draftBox.dataset.x), y: parseFloat(draftBox.dataset.y), w: parseFloat(draftBox.dataset.w), h: parseFloat(draftBox.dataset.h) });
+    }
     if (draftBox) { draftBox.remove(); draftBox = null; }
     isDrawing = false;
     fsWrap.style.display = "none";
