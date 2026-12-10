@@ -269,7 +269,52 @@ libList.appendChild(row);
 }
 if (libFilter) libFilter.addEventListener("change", renderSiteLibrary);
 if (refreshLibBtn) refreshLibBtn.addEventListener("click", loadSiteLibrary);
-openBtn.addEventListener("click", () => {
+overlay.addEventListener("mousedown", (e) => {
+    if (!drawMode || e.target !== overlay) return;
+    e.preventDefault();
+    const rect = overlay.getBoundingClientRect();
+    const startX = e.clientX - rect.left;
+    const startY = e.clientY - rect.top;
+    const label = drawMode === "delogo" ? "Чуже лого" : "Реклама";
+    const temp = document.createElement("div");
+    temp.className = "studio-box " + drawMode;
+    temp.style.left = (startX / rect.width * 100).toFixed(2) + "%";
+    temp.style.top = (startY / rect.height * 100).toFixed(2) + "%";
+    temp.style.width = "0%";
+    temp.style.height = "0%";
+    overlay.appendChild(temp);
+
+    const onMove = (ev) => {
+      const curX = Math.max(0, Math.min(rect.width, ev.clientX - rect.left));
+      const curY = Math.max(0, Math.min(rect.height, ev.clientY - rect.top));
+      const x = Math.min(startX, curX);
+      const y = Math.min(startY, curY);
+      const w = Math.abs(curX - startX);
+      const h = Math.abs(curY - startY);
+      temp.style.left = (x / rect.width * 100).toFixed(2) + "%";
+      temp.style.top = (y / rect.height * 100).toFixed(2) + "%";
+      temp.style.width = (w / rect.width * 100).toFixed(2) + "%";
+      temp.style.height = (h / rect.height * 100).toFixed(2) + "%";
+    };
+    const onUp = () => {
+      window.removeEventListener("mousemove", onMove);
+      window.removeEventListener("mouseup", onUp);
+      const xPct = parseFloat(temp.style.left);
+      const yPct = parseFloat(temp.style.top);
+      const wPct = parseFloat(temp.style.width);
+      const hPct = parseFloat(temp.style.height);
+      temp.remove();
+      if (wPct > 1 && hPct > 1) {
+        createBox(drawMode, label, xPct, yPct, wPct, hPct);
+      }
+      setDrawMode(null);
+      if (copyStatus) copyStatus.textContent = "✅ Ділянку виділено! Можеш підправити краї або згенерувати команду.";
+    };
+    window.addEventListener("mousemove", onMove);
+    window.addEventListener("mouseup", onUp);
+  });
+
+  openBtn.addEventListener("click", () => {
 modal.style.display = "flex";
 renderIntervals();
 if (siteVideosCache.length === 0) loadSiteLibrary();
@@ -287,12 +332,20 @@ video.onloadedmetadata = () => {
 resLabel.textContent = video.videoWidth + "x" + video.videoHeight + " | " + fmtTime(video.duration);
 };
 });
-document.getElementById("addDelogoBtn").addEventListener("click", () => createBox("delogo", "Чуже лого", 78, 5, 16, 10));
+let drawMode = null;
+  const setDrawMode = (mode) => {
+    drawMode = (drawMode === mode) ? null : mode;
+    overlay.classList.toggle("drawing", !!drawMode);
+    document.getElementById("addDelogoBtn").classList.toggle("active-draw", drawMode === "delogo");
+    document.getElementById("addAdZoneBtn").classList.toggle("active-draw", drawMode === "adblur");
+    if (drawMode && copyStatus) copyStatus.textContent = "🖱️ Затисни ліву кнопку миші на кадрі відео та розтягни прямокутник!";
+  };
+  document.getElementById("addDelogoBtn").addEventListener("click", () => setDrawMode("delogo"));
 document.getElementById("clearDelogoBtn").addEventListener("click", () => {
 boxes.filter(b => b.type !== "ourlogo").forEach(b => b.el.remove());
 boxes = boxes.filter(b => b.type === "ourlogo");
 });
-document.getElementById("addAdZoneBtn").addEventListener("click", () => createBox("adblur", "Реклама (таймкод)", 10, 78, 80, 14));
+document.getElementById("addAdZoneBtn").addEventListener("click", () => setDrawMode("adblur"));
 document.getElementById("addAdTimeBtn").addEventListener("click", () => {
 const cur = video.currentTime || 0;
 adIntervals.push({ start: fmtTime(cur), end: fmtTime(cur + 25) });

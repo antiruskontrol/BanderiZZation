@@ -90,3 +90,6 @@
 
 
 
+
+#studioOverlay.drawing { pointer-events: auto !important; cursor: crosshair !important; }
+.studio-btn.active-draw { outline: 2px solid #fff; box-shadow: 0 0 12px #fff; }
