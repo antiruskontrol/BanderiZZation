@@ -768,3 +768,63 @@ saveToSiteBtn.textContent = "💾 Застосувати блюр у плеєр�
 }
 });
 })();
+
+;(function(){
+  function fitOverlay() {
+    const v = document.getElementById("studioVideo");
+    const ov = document.getElementById("studioOverlay");
+    if (!v || !ov || !v.parentElement) return;
+    const host = v.parentElement;
+    const hw = host.clientWidth, hh = host.clientHeight;
+    if (!hw || !hh) return;
+    const ar = (v.videoWidth && v.videoHeight) ? (v.videoWidth / v.videoHeight) : (4 / 3);
+    let rw = hw, rh = hh, rx = 0, ry = 0;
+    if (hw / hh > ar) { rw = hh * ar; rx = (hw - rw) / 2; }
+    else { rh = hw / ar; ry = (hh - rh) / 2; }
+    ov.style.left = rx + "px";
+    ov.style.top = ry + "px";
+    ov.style.width = rw + "px";
+    ov.style.height = rh + "px";
+    ov.style.right = "auto";
+    ov.style.bottom = "auto";
+  }
+  setInterval(fitOverlay, 300);
+  window.addEventListener("resize", fitOverlay);
+  const obs = new MutationObserver(() => {
+    const ov = document.getElementById("studioOverlay");
+    if (!ov) return;
+    ov.querySelectorAll(".studio-box.delogo").forEach((el) => {
+      if (el.dataset.dragReady) return;
+      el.dataset.dragReady = "1";
+      el.style.cursor = "move";
+      el.style.pointerEvents = "auto";
+      el.addEventListener("mousedown", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        const r = ov.getBoundingClientRect();
+        const sx = e.clientX, sy = e.clientY;
+        const ox = parseFloat(el.style.left) || 0;
+        const oy = parseFloat(el.style.top) || 0;
+        const w = parseFloat(el.style.width) || 10;
+        const h = parseFloat(el.style.height) || 10;
+        const mv = (ev) => {
+          const nx = Math.max(0, Math.min(100 - w, +(ox + ((ev.clientX - sx) / r.width) * 100).toFixed(2)));
+          const ny = Math.max(0, Math.min(100 - h, +(oy + ((ev.clientY - sy) / r.height) * 100).toFixed(2)));
+          el.style.left = nx + "%";
+          el.style.top = ny + "%";
+        };
+        const up = () => {
+          window.removeEventListener("mousemove", mv);
+          window.removeEventListener("mouseup", up);
+        };
+        window.addEventListener("mousemove", mv);
+        window.addEventListener("mouseup", up);
+      });
+    });
+  });
+  setTimeout(() => {
+    const ov = document.getElementById("studioOverlay");
+    if (ov) obs.observe(ov, { childList: true });
+    fitOverlay();
+  }, 500);
+})();
