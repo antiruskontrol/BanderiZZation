@@ -1,4 +1,4 @@
-﻿(function () {
+(function () {
   function mountStudioModal() {
     if (document.getElementById("videoStudioModal")) return;
     const wrap = document.createElement("div");
@@ -15,7 +15,7 @@
     const win = el("div", { class: "studio-window" });
     const hdr = el("div", { class: "modal-header" });
     hdr.append(
-      el("div", { class: "modal-title" }, "🎬 Відеостудія: Видалення лого, свій логотип (скрол 0.01) та блюр реклами"),
+      
       el("div", { class: "window-controls" }, "<button id='closeStudioBtn' title='Закрити'>✕</button>")
     );
 
@@ -24,10 +24,9 @@
     left.append(
       el("div", { class: "studio-row", style: "margin-bottom:6px;margin-top:0;" }, "<input type='file' id='studioFileInput' accept='video/*' style='flex:1;padding:5px;'><span id='studioResLabel' style='color:#94a3b8;font-size:0.78rem;'>Відео не вибрано</span>"),
       el("div", { class: "studio-stage-wrap" }, "<video id='studioVideo' controls playsinline></video><div id='studioOverlay'></div>"),
-      el("p", { style: "color:#94a3b8;font-size:0.76rem;margin:5px 0 0 0;" }, "💡 Перетягуй рамки мишкою. Наведи на логотип і крути скрол (крок 0.01, з Shift — 0.05). Подвійний клік — видалити."),
+      
       el("div", { class: "studio-site-library" },
         "<div class='studio-lib-header'>" +
-          "<h4>📺 Фільми та мультфільми вже на сайті</h4>" +
           "<div style='display:flex;gap:5px;'>" +
             "<select id='studioLibFilter' style='width:auto;padding:3px 7px;font-size:0.78rem;'><option value='all'>Усі</option><option value='movies'>Кіноскоп</option><option value='cartoons'>Мультоскоп</option></select>" +
             "<button type='button' class='studio-btn gray' id='refreshSiteLibBtn' style='padding:3px 7px;'>🔄</button>" +
