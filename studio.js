@@ -663,9 +663,7 @@ copyStatus.textContent = "Скопіюй команду з поля вище т�
       return;
     }
     const labelText = activeItem.querySelector(".studio-lib-title").textContent;
-    const openP = labelText.lastIndexOf("(");
-    const closeP = labelText.lastIndexOf(")");
-    const fileName = (openP !== -1 && closeP > openP) ? labelText.slice(openP + 1, closeP) : "";
+    const pipeIdx = labelText.lastIndexOf("|"); const fileName = (pipeIdx !== -1 ? labelText.slice(pipeIdx + 1) : labelText).replace(/\)\s*$/, "").trim();
     const isCartoon = activeItem.querySelector(".studio-lib-badge").classList.contains("cartoons");
     const table = isCartoon ? "cartoons" : "movies";
 
