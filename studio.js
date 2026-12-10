@@ -516,22 +516,63 @@ copyStatus.textContent = "Скопіюй команду з поля вище т�
     });
   }
 
+    function alignMainOverlayToVideo() {
+    if (!studioOverlay || !studioVideo || !studioVideo.parentElement) return;
+    const host = studioVideo.parentElement;
+    const hw = host.clientWidth, hh = host.clientHeight;
+    if (!hw || !hh) return;
+    const aspect = (studioVideo.videoWidth && studioVideo.videoHeight) ? (studioVideo.videoWidth / studioVideo.videoHeight) : (4 / 3);
+    let rw = hw, rh = hh, rx = 0, ry = 0;
+    if (hw / hh > aspect) { rw = hh * aspect; rx = (hw - rw) / 2; }
+    else { rh = hw / aspect; ry = (hh - rh) / 2; }
+    studioOverlay.style.left = rx + "px";
+    studioOverlay.style.top = ry + "px";
+    studioOverlay.style.width = rw + "px";
+    studioOverlay.style.height = rh + "px";
+    studioOverlay.style.right = "auto";
+    studioOverlay.style.bottom = "auto";
+  }
+  studioVideo.addEventListener("loadedmetadata", alignMainOverlayToVideo);
+  window.addEventListener("resize", alignMainOverlayToVideo);
+  setInterval(alignMainOverlayToVideo, 500);
+
   function syncMasksToMainStudio() {
     if (!studioOverlay) return;
+    alignMainOverlayToVideo();
     studioOverlay.querySelectorAll(".studio-box.delogo").forEach(el => el.remove());
-    savedMasks.forEach(m => {
+    savedMasks.forEach((m, idx) => {
       const el = document.createElement("div");
       el.className = "studio-box delogo";
       el.style.left = m.x + "%";
       el.style.top = m.y + "%";
       el.style.width = m.w + "%";
       el.style.height = m.h + "%";
-      el.innerHTML = "<span>Блюр лого</span>";
+      el.style.cursor = "move";
+      el.style.pointerEvents = "auto";
+      el.innerHTML = "<span>" + (idx + 1) + "</span>";
+      el.addEventListener("mousedown", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        const r = studioOverlay.getBoundingClientRect();
+        const startX = e.clientX, startY = e.clientY;
+        const origX = m.x, origY = m.y;
+        const onMove = (ev) => {
+          const dx = ((ev.clientX - startX) / r.width) * 100;
+          const dy = ((ev.clientY - startY) / r.height) * 100;
+          m.x = Math.max(0, Math.min(100 - m.w, +(origX + dx).toFixed(2)));
+          m.y = Math.max(0, Math.min(100 - m.h, +(origY + dy).toFixed(2)));
+          el.style.left = m.x + "%";
+          el.style.top = m.y + "%";
+        };
+        const onUp = () => {
+          window.removeEventListener("mousemove", onMove);
+          window.removeEventListener("mouseup", onUp);
+        };
+        window.addEventListener("mousemove", onMove);
+        window.addEventListener("mouseup", onUp);
+      });
       studioOverlay.appendChild(el);
     });
-    if (copyStatus) {
-      copyStatus.textContent = "✅ Виділено зон блюру: " + savedMasks.length + ". Натисни «Застосувати блюр у плеєрі сайту»!";
-    }
   }
 
   function openFullscreenEditor() {
