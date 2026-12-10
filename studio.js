@@ -437,6 +437,8 @@ copyStatus.textContent = "Скопіюй команду з поля вище т�
 
 
 // ===================================================================
+
+// ===================================================================
 // ПОВНОЕКРАННИЙ РЕДАКТОР ВИДАЛЕННЯ ЛОГОТИПІВ (ESC / ENTER) + ЗБЕРЕЖЕННЯ
 // ===================================================================
 (function initFullscreenDelogo() {
@@ -447,7 +449,6 @@ copyStatus.textContent = "Скопіюй команду з поля вище т�
   const copyStatus = document.getElementById("studioCopyStatus");
   if (!studioModal || !studioVideo || !addDelogoBtn) return;
 
-  // Змінюємо текст кнопки та додаємо кнопку збереження для плеєра сайту
   addDelogoBtn.textContent = "✂️ Видалити лого (На весь екран)";
   const genBtn = document.getElementById("genFfmpegBtn");
   const saveToSiteBtn = document.createElement("button");
@@ -459,7 +460,6 @@ copyStatus.textContent = "Скопіюй команду з поля вище т�
     genBtn.parentElement.appendChild(saveToSiteBtn);
   }
 
-  // Створюємо повноекранне вікно
   const fsWrap = document.createElement("div");
   fsWrap.id = "fsDelogoOverlay";
   fsWrap.innerHTML =
@@ -482,7 +482,7 @@ copyStatus.textContent = "Скопіюй команду з поля вище т�
   const fsLayer = document.getElementById("fsDelogoBoxesLayer");
   const ctx = fsCanvas.getContext("2d");
 
-  let savedMasks = []; // [{x, y, w, h} у відсотках]
+  let savedMasks = new Array();
   let draftBox = null;
   let isDrawing = false;
   let sx = 0, sy = 0;
@@ -546,7 +546,6 @@ copyStatus.textContent = "Скопіюй команду з поля вище т�
     try {
       ctx.drawImage(studioVideo, 0, 0, vw, vh);
     } catch (e) {
-      // Якщо відео з зовнішнього потоку без CORS canvas, показуємо темне поле з підказкою
       ctx.fillStyle = "#0f172a";
       ctx.fillRect(0, 0, vw, vh);
       ctx.fillStyle = "#94a3b8";
@@ -561,123 +560,141 @@ copyStatus.textContent = "Скопіюй команду з поля вище т�
   }
 
   function closeFullscreenEditor() {
-if (draftBox) { draftBox.remove(); draftBox = null; }
-isDrawing = false;
-fsWrap.style.display = "none";
-syncMasksToMainStudio();
-}
-// Перехоплюємо клік на кнопку видалення лого
-addDelogoBtn.addEventListener("click", (e) => {
-e.stopImmediatePropagation();
-openFullscreenEditor();
-}, true);
-window.addEventListener("resize", () => {
-if (fsWrap.style.display === "flex") syncLayerSize();
-});
-fsStage.addEventListener("mousedown", (e) => {
-if (e.target.classList.contains("fs-mask-del")) return;
-const r = fsLayer.getBoundingClientRect();
-if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) return;
-if (draftBox) { draftBox.remove(); draftBox = null; }
-isDrawing = true;
-sx = e.clientX - r.left;
-sy = e.clientY - r.top;
-draftBox = document.createElement("div");
-draftBox.className = "fs-mask-box";
-draftBox.style.left = (sx / r.width * 100).toFixed(2) + "%";
-draftBox.style.top = (sy / r.height * 100).toFixed(2) + "%";
-draftBox.style.width = "0%";
-draftBox.style.height = "0%";
-fsLayer.appendChild(draftBox);
-});
-window.addEventListener("mousemove", (e) => {
-if (!isDrawing || !draftBox) return;
-const r = fsLayer.getBoundingClientRect();
-const cx = Math.max(0, Math.min(r.width, e.clientX - r.left));
-const cy = Math.max(0, Math.min(r.height, e.clientY - r.top));
-const x = Math.min(sx, cx);
-const y = Math.min(sy, cy);
-const w = Math.abs(cx - sx);
-const h = Math.abs(cy - sy);
-draftBox.dataset.x = (x / r.width * 100).toFixed(2);
-draftBox.dataset.y = (y / r.height * 100).toFixed(2);
-draftBox.dataset.w = (w / r.width * 100).toFixed(2);
-draftBox.dataset.h = (h / r.height * 100).toFixed(2);
-draftBox.style.left = draftBox.dataset.x + "%";
-draftBox.style.top = draftBox.dataset.y + "%";
-draftBox.style.width = draftBox.dataset.w + "%";
-draftBox.style.height = draftBox.dataset.h + "%";
-});
-window.addEventListener("mouseup", () => {
-if (!isDrawing) return;
-isDrawing = false;
-});
-// Клавіші Enter (підтвердити блюр) та Esc (відміна)
-window.addEventListener("keydown", (e) => {
-if (fsWrap.style.display !== "flex") return;
-if (e.key === "Escape") {
-e.preventDefault();
-if (draftBox) {
-draftBox.remove();
-draftBox = null;
-isDrawing = false;
-} else {
-closeFullscreenEditor();
-}
-} else if (e.key === "Enter") {
-e.preventDefault();
-if (draftBox && parseFloat(draftBox.dataset.w || 0) > 0.5 && parseFloat(draftBox.dataset.h || 0) > 0.5) {
-savedMasks.push({
-x: parseFloat(draftBox.dataset.x),
-y: parseFloat(draftBox.dataset.y),
-w: parseFloat(draftBox.dataset.w),
-h: parseFloat(draftBox.dataset.h)
-});
-draftBox.remove();
-draftBox = null;
-renderFsBoxes();
-}
-}
-});
-document.getElementById("fsAddMoreBtn").addEventListener("click", () => {
-if (draftBox) { draftBox.remove(); draftBox = null; }
-});
-document.getElementById("fsClearAllBtn").addEventListener("click", () => {
-savedMasks = [];
-if (draftBox) { draftBox.remove(); draftBox = null; }
-renderFsBoxes();
-});
-document.getElementById("fsDoneBtn").addEventListener("click", closeFullscreenEditor);
-// Збереження масок блюру прямо в базу Supabase для вибраного фільму
-saveToSiteBtn.addEventListener("click", async () => {
-const activeItem = document.querySelector(".studio-lib-item.active");
-if (!activeItem) {
-if (copyStatus) copyStatus.textContent = "⚠️ Спочатку вибери фільм зі списку під плеєром, щоб зберегти для нього блюр!";
-return;
-}
-const labelText = activeItem.querySelector(".studio-lib-title").textContent;
-const matchFile = labelText.match(/\(([^)]+)\)$/);
-const fileName = matchFile ? matchFile[1] : "";
-const isCartoon = activeItem.querySelector(".studio-lib-badge").classList.contains("cartoons");
-const table = isCartoon ? "cartoons" : "movies";
-if (!fileName) return;
-saveToSiteBtn.disabled = true;
-saveToSiteBtn.textContent = "Зберігаємо...";
-const sbUrl = "https://bmwzzvrmkupwimhvzzqe." + "supabase.co";
-const sbKey = "sb_publishable_AlkDR5OTAyQjce5VYnLFOg_RlENaNLu";
-const headers = {
-apikey: sbKey,
-Authorization: "Bearer " + sbKey,
-"Content-Type": "application/json",
-Prefer: "return=representation"
-};
-try {
-const getRes = await fetch(sbUrl + "/rest/v1/" + table + "?videoFileName=eq." + encodeURIComponent(fileName) + "&select=id,description", { headers });
-const rows = await getRes.json();
-if (!rows || rows.length === 0) throw new Error("Запис не знайдено в базі");
-const rec = rows[0];
-const cleanDesc = (rec.description || "").replace(//g, "").trim();
-// Перевіряємо чи увімкнений наш логотип
+    if (draftBox) { draftBox.remove(); draftBox = null; }
+    isDrawing = false;
+    fsWrap.style.display = "none";
+    syncMasksToMainStudio();
+  }
+
+  addDelogoBtn.addEventListener("click", (e) => {
+    e.stopImmediatePropagation();
+    openFullscreenEditor();
+  }, true);
+
+  window.addEventListener("resize", () => {
+    if (fsWrap.style.display === "flex") syncLayerSize();
+  });
+
+  fsStage.addEventListener("mousedown", (e) => {
+    if (e.target.classList.contains("fs-mask-del")) return;
+    const r = fsLayer.getBoundingClientRect();
+    if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) return;
+    if (draftBox) { draftBox.remove(); draftBox = null; }
+
+    isDrawing = true;
+    sx = e.clientX - r.left;
+    sy = e.clientY - r.top;
+
+    draftBox = document.createElement("div");
+    draftBox.className = "fs-mask-box";
+    draftBox.style.left = (sx / r.width * 100).toFixed(2) + "%";
+    draftBox.style.top = (sy / r.height * 100).toFixed(2) + "%";
+    draftBox.style.width = "0%";
+    draftBox.style.height = "0%";
+    fsLayer.appendChild(draftBox);
+  });
+
+  window.addEventListener("mousemove", (e) => {
+    if (!isDrawing || !draftBox) return;
+    const r = fsLayer.getBoundingClientRect();
+    const cx = Math.max(0, Math.min(r.width, e.clientX - r.left));
+    const cy = Math.max(0, Math.min(r.height, e.clientY - r.top));
+    const x = Math.min(sx, cx);
+    const y = Math.min(sy, cy);
+    const w = Math.abs(cx - sx);
+    const h = Math.abs(cy - sy);
+
+    draftBox.dataset.x = (x / r.width * 100).toFixed(2);
+    draftBox.dataset.y = (y / r.height * 100).toFixed(2);
+    draftBox.dataset.w = (w / r.width * 100).toFixed(2);
+    draftBox.dataset.h = (h / r.height * 100).toFixed(2);
+
+    draftBox.style.left = draftBox.dataset.x + "%";
+    draftBox.style.top = draftBox.dataset.y + "%";
+    draftBox.style.width = draftBox.dataset.w + "%";
+    draftBox.style.height = draftBox.dataset.h + "%";
+  });
+
+  window.addEventListener("mouseup", () => {
+    if (!isDrawing) return;
+    isDrawing = false;
+  });
+
+  window.addEventListener("keydown", (e) => {
+    if (fsWrap.style.display !== "flex") return;
+    if (e.key === "Escape") {
+      e.preventDefault();
+      if (draftBox) {
+        draftBox.remove();
+        draftBox = null;
+        isDrawing = false;
+      } else {
+        closeFullscreenEditor();
+      }
+    } else if (e.key === "Enter") {
+      e.preventDefault();
+      if (draftBox && parseFloat(draftBox.dataset.w || 0) > 0.5 && parseFloat(draftBox.dataset.h || 0) > 0.5) {
+        savedMasks.push({
+          x: parseFloat(draftBox.dataset.x),
+          y: parseFloat(draftBox.dataset.y),
+          w: parseFloat(draftBox.dataset.w),
+          h: parseFloat(draftBox.dataset.h)
+        });
+        draftBox.remove();
+        draftBox = null;
+        renderFsBoxes();
+      }
+    }
+  });
+
+  document.getElementById("fsAddMoreBtn").addEventListener("click", () => {
+    if (draftBox) { draftBox.remove(); draftBox = null; }
+  });
+  document.getElementById("fsClearAllBtn").addEventListener("click", () => {
+    savedMasks = new Array();
+    if (draftBox) { draftBox.remove(); draftBox = null; }
+    renderFsBoxes();
+  });
+  document.getElementById("fsDoneBtn").addEventListener("click", closeFullscreenEditor);
+
+  saveToSiteBtn.addEventListener("click", async () => {
+    const activeItem = document.querySelector(".studio-lib-item.active");
+    if (!activeItem) {
+      if (copyStatus) copyStatus.textContent = "⚠️ Спочатку вибери фільм зі списку під плеєром, щоб зберегти для нього блюр!";
+      return;
+    }
+    const labelText = activeItem.querySelector(".studio-lib-title").textContent;
+    const openP = labelText.lastIndexOf("(");
+    const closeP = labelText.lastIndexOf(")");
+    const fileName = (openP !== -1 && closeP > openP) ? labelText.slice(openP + 1, closeP) : "";
+    const isCartoon = activeItem.querySelector(".studio-lib-badge").classList.contains("cartoons");
+    const table = isCartoon ? "cartoons" : "movies";
+
+    if (!fileName) return;
+    saveToSiteBtn.disabled = true;
+    saveToSiteBtn.textContent = "Зберігаємо...";
+
+    const sbUrl = "https://bmwzzvrmkupwimhvzzqe." + "supabase.co";
+    const sbKey = "sb_publishable_AlkDR5OTAyQjce5VYnLFOg_RlENaNLu";
+    const headers = {
+      apikey: sbKey,
+      Authorization: "Bearer " + sbKey,
+      "Content-Type": "application/json",
+      Prefer: "return=representation"
+    };
+
+    try {
+      const getRes = await fetch(sbUrl + "/rest/v1/" + table + "?videoFileName=eq." + encodeURIComponent(fileName) + "&select=id,description", { headers });
+      const rows = await getRes.json();
+      if (!rows || rows.length === 0) throw new Error("Запис не знайдено в базі");
+
+      const rec = rows[0];
+      const tagStart = String.fromCharCode(60) + "!--BZ_MASKS:";
+      const tagEnd = "--" + String.fromCharCode(62);
+      let cleanDesc = rec.description || "";
+      const sIdx = cleanDesc.indexOf(tagStart);
+      if (sIdx !== -1) cleanDesc = cleanDesc.slice(0, sIdx).trim();
+
 let ourLogoCfg = null;
 const ourEl = studioOverlay ? studioOverlay.querySelector(".studio-box.ourlogo") : null;
 if (ourEl) {
@@ -691,7 +708,7 @@ opacity: parseFloat(ourEl.style.opacity || 0.85)
 const payloadObj = { delogo: savedMasks, ourLogo: ourLogoCfg };
 const newDesc = (savedMasks.length === 0 && !ourLogoCfg)
 ? cleanDesc
-: (cleanDesc + "\n").trim();
+: (cleanDesc + "\n" + tagStart + JSON.stringify(payloadObj) + tagEnd).trim();
 const updRes = await fetch(sbUrl + "/rest/v1/" + table + "?id=eq." + rec.id, {
 method: "PATCH",
 headers,
