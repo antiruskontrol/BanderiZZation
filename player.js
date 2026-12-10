@@ -445,3 +445,62 @@ function start() {
 }
 })();
 
+
+
+// ===================================================================
+// Керування яскравістю, контрастністю та насиченістю CRT-телевізора
+// ===================================================================
+(function initCrtControls() {
+  function setup() {
+    const bSlider = document.getElementById("tvBrightness");
+    const cSlider = document.getElementById("tvContrast");
+    const sSlider = document.getElementById("tvSaturate");
+    const resetBtn = document.getElementById("tvResetBtn");
+    if (!bSlider || !cSlider || !sSlider) return;
+
+    const bVal = document.getElementById("valBrightness");
+    const cVal = document.getElementById("valContrast");
+    const sVal = document.getElementById("valSaturate");
+
+    const applyFilters = () => {
+      const b = bSlider.value;
+      const c = cSlider.value;
+      const s = sSlider.value;
+      document.documentElement.style.setProperty("--tv-brightness", b + "%");
+      document.documentElement.style.setProperty("--tv-contrast", c + "%");
+      document.documentElement.style.setProperty("--tv-saturate", s + "%");
+      if (bVal) bVal.textContent = b + "%";
+      if (cVal) cVal.textContent = c + "%";
+      if (sVal) sVal.textContent = s + "%";
+      try {
+        localStorage.setItem("bz_tv_settings", JSON.stringify({ b, c, s }));
+      } catch (e) {}
+    };
+
+    try {
+      const saved = JSON.parse(localStorage.getItem("bz_tv_settings"));
+      if (saved) {
+        if (saved.b) bSlider.value = saved.b;
+        if (saved.c) cSlider.value = saved.c;
+        if (saved.s) sSlider.value = saved.s;
+      }
+    } catch (e) {}
+
+    [bSlider, cSlider, sSlider].forEach(el => el.addEventListener("input", applyFilters));
+
+    if (resetBtn) {
+resetBtn.addEventListener("click", () => {
+bSlider.value = 100;
+cSlider.value = 100;
+sSlider.value = 100;
+applyFilters();
+});
+}
+applyFilters();
+}
+if (document.readyState === "loading") {
+document.addEventListener("DOMContentLoaded", setup);
+} else {
+setup();
+}
+})();

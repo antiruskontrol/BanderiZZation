@@ -298,3 +298,214 @@ body.player-open { overflow: hidden; }
 .chat-list::-webkit-scrollbar-track { background: #0d0614; }
 .player-box::-webkit-scrollbar-thumb,
 .chat-list::-webkit-scrollbar-thumb { background: #ff007f; border-radius: 4px; box-shadow: 0 0 6px #ff007f; }
+
+
+/* ===================================================================
+   РЕТРО-ТЕЛЕВІЗОР З НЕОНОВИМИ КОНТУРАМИ ТА ВЕРТИКАЛЬНИМИ СЛАЙДЕРАМИ
+   =================================================================== */
+:root {
+  --tv-brightness: 100%;
+  --tv-contrast: 100%;
+  --tv-saturate: 100%;
+}
+
+.crt-tv-unit {
+  display: flex;
+  align-items: stretch;
+  gap: 14px;
+  padding: 16px;
+  border-radius: 26px;
+  background: linear-gradient(145deg, rgba(15, 23, 42, 0.94), rgba(6, 10, 22, 0.98));
+  border: 2px solid rgba(56, 189, 248, 0.65);
+  box-shadow:
+    0 0 22px rgba(56, 189, 248, 0.35),
+    0 0 48px rgba(168, 85, 247, 0.22),
+    inset 0 0 24px rgba(15, 23, 42, 0.9);
+  position: relative;
+}
+
+.crt-screen-frame {
+  flex: 1;
+  position: relative;
+  border-radius: 28px / 22px;
+  padding: 6px;
+  background: #030712;
+  border: 2px solid rgba(74, 222, 128, 0.65);
+  box-shadow:
+    0 0 18px rgba(74, 222, 128, 0.35),
+    inset 0 0 25px rgba(0, 0, 0, 0.95);
+  overflow: hidden;
+}
+
+.crt-screen-frame .video-wrapper {
+  border-radius: 22px / 18px;
+  overflow: hidden;
+}
+
+.crt-screen-frame #playerIframe {
+  filter: brightness(var(--tv-brightness)) contrast(var(--tv-contrast)) saturate(var(--tv-saturate));
+  transition: filter 0.08s linear;
+}
+
+/* Легкі сканлайни старого кінескопа (не блокують кліки по плеєру) */
+.crt-scanlines {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 4;
+  border-radius: 22px / 18px;
+  background:
+    repeating-linear-gradient(
+      to bottom,
+      rgba(255, 255, 255, 0) 0px,
+      rgba(255, 255, 255, 0) 2px,
+      rgba(0, 0, 0, 0.16) 3px,
+      rgba(0, 0, 0, 0.16) 4px
+    ),
+    radial-gradient(circle at center, transparent 62%, rgba(0, 0, 0, 0.45) 100%);
+}
+
+/* Вертикальна панель керування поруч із екраном */
+.crt-controls-panel {
+  width: 78px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 6px;
+  border-radius: 18px;
+  background: rgba(9, 14, 28, 0.92);
+  border: 1px solid rgba(244, 114, 182, 0.55);
+  box-shadow:
+    0 0 16px rgba(244, 114, 182, 0.25),
+    inset 0 0 12px rgba(56, 189, 248, 0.15);
+}
+
+.crt-panel-badge {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  color: #38bdf8;
+  text-shadow: 0 0 8px rgba(56, 189, 248, 0.8);
+  padding: 2px 6px;
+  border-radius: 6px;
+  border: 1px solid rgba(56, 189, 248, 0.4);
+}
+
+.crt-slider-group {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  flex: 1;
+  min-height: 95px;
+}
+
+.crt-icon {
+  font-size: 13px;
+  line-height: 1;
+}
+
+.crt-track-wrap {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  min-height: 68px;
+}
+
+/* Вертикальний повзунок (працює однаково у Chrome, Edge, Firefox, Safari) */
+.crt-vslider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 68px;
+  height: 6px;
+  transform: rotate(-90deg);
+  background: rgba(30, 41, 59, 0.95);
+  border-radius: 999px;
+  border: 1px solid rgba(56, 189, 248, 0.5);
+  box-shadow: 0 0 8px rgba(56, 189, 248, 0.25);
+  cursor: pointer;
+  outline: none;
+}
+
+.crt-vslider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: #4ade80;
+  border: 2px solid #ffffff;
+  box-shadow: 0 0 10px #4ade80, 0 0 18px rgba(74, 222, 128, 0.85);
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+
+.crt-vslider::-webkit-slider-thumb:hover {
+  transform: scale(1.2);
+}
+
+.crt-vslider::-moz-range-thumb {
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: #4ade80;
+  border: 2px solid #ffffff;
+  box-shadow: 0 0 10px #4ade80, 0 0 18px rgba(74, 222, 128, 0.85);
+  cursor: pointer;
+}
+
+.crt-val {
+  font-size: 10px;
+  font-family: monospace;
+  color: #cbd5e1;
+}
+
+.crt-reset-btn {
+  width: 30px;
+  height: 26px;
+  border-radius: 8px;
+  border: 1px solid rgba(251, 146, 60, 0.65);
+  background: rgba(251, 146, 60, 0.14);
+  color: #fdba74;
+  font-size: 14px;
+  font-weight: bold;
+  cursor: pointer;
+  box-shadow: 0 0 10px rgba(251, 146, 60, 0.25);
+  transition: all 0.2s ease;
+}
+
+.crt-reset-btn:hover {
+  background: rgba(251, 146, 60, 0.3);
+  box-shadow: 0 0 16px rgba(251, 146, 60, 0.7);
+  transform: scale(1.06);
+}
+
+/* Адаптація для вузьких смартфонів */
+@media (max-width: 640px) {
+  .crt-tv-unit {
+    flex-direction: column;
+    padding: 10px;
+    gap: 10px;
+  }
+  .crt-controls-panel {
+    width: 100%;
+    flex-direction: row;
+    padding: 8px 12px;
+  }
+  .crt-slider-group {
+    min-height: auto;
+  }
+  .crt-track-wrap {
+    min-height: 28px;
+    width: 72px;
+  }
+  .crt-vslider {
+    transform: none;
+    width: 68px;
+  }
+}

@@ -85,7 +85,9 @@
     <div id="videoModal" class="player-modal" aria-hidden="true">
         <div class="player-box">
             <button class="player-close" id="closePlayerBtn" aria-label="Закрити">×</button>
-            <div class="video-wrapper" style="position: relative;">
+            <div class="crt-tv-unit">
+                <div class="crt-screen-frame">
+                    <div class="video-wrapper" style="position: relative;">
                 <!-- Екран завантаження -->
                 <div id="loadingOverlay" style="display: none;">
                     <div class="spinner"></div>
@@ -94,6 +96,34 @@
                 </div>
                 
                 <iframe id="playerIframe" src="about:blank" allow="autoplay; fullscreen" allowfullscreen="true" webkitallowfullscreen="true" mozallowfullscreen="true"></iframe>
+            </div>
+                    <div class="crt-scanlines" aria-hidden="true"></div>
+                </div>
+                <aside class="crt-controls-panel" aria-label="Налаштування зображення телевізора">
+                    <div class="crt-panel-badge">CRT-TV</div>
+                    <div class="crt-slider-group" title="Яскравість">
+                        <span class="crt-icon">☀️</span>
+                        <div class="crt-track-wrap">
+                            <input type="range" id="tvBrightness" class="crt-vslider" min="50" max="160" value="100" aria-label="Яскравість">
+                        </div>
+                        <span class="crt-val" id="valBrightness">100%</span>
+                    </div>
+                    <div class="crt-slider-group" title="Контрастність">
+                        <span class="crt-icon">🌗</span>
+                        <div class="crt-track-wrap">
+                            <input type="range" id="tvContrast" class="crt-vslider" min="50" max="170" value="100" aria-label="Контрастність">
+                        </div>
+                        <span class="crt-val" id="valContrast">100%</span>
+                    </div>
+                    <div class="crt-slider-group" title="Насиченість">
+                        <span class="crt-icon">🎨</span>
+                        <div class="crt-track-wrap">
+                            <input type="range" id="tvSaturate" class="crt-vslider" min="0" max="200" value="100" aria-label="Насиченість">
+                        </div>
+                        <span class="crt-val" id="valSaturate">100%</span>
+                    </div>
+                    <button type="button" id="tvResetBtn" class="crt-reset-btn" title="Скинути налаштування зображення">↺</button>
+                </aside>
             </div>
 
             <div class="info-row">
