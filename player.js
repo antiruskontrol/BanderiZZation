@@ -542,24 +542,6 @@ setup();
 }
 })();
 
-function syncMaskLayerBounds() {
-  const ml = document.getElementById('playerMasksLayer');
-  if (!ml || !ml.parentElement) return;
-  const host = ml.parentElement;
-  const v = host.querySelector('video');
-  const hw = host.clientWidth, hh = host.clientHeight;
-  if (!hw || !hh) return;
-  const aspect = (v && v.videoWidth && v.videoHeight) ? (v.videoWidth / v.videoHeight) : (4 / 3);
-  let rw = hw, rh = hh, rx = 0, ry = 0;
-  if (hw / hh > aspect) { rw = hh * aspect; rx = (hw - rw) / 2; }
-  else { rh = hw / aspect; ry = (hh - rh) / 2; }
-  ml.style.left = rx + 'px';
-  ml.style.top = ry + 'px';
-  ml.style.width = rw + 'px';
-  ml.style.height = rh + 'px';
-  ml.style.right = 'auto';
-  ml.style.bottom = 'auto';
-}
-window.addEventListener('resize', syncMaskLayerBounds);
-document.addEventListener('fullscreenchange', () => setTimeout(syncMaskLayerBounds, 60));
-setInterval(syncMaskLayerBounds, 800);
+
+function resetMaskLayerToScreen() { const ml = document.getElementById('playerMasksLayer'); if (!ml) return; ml.style.left = '0'; ml.style.top = '0'; ml.style.width = '100%'; ml.style.height = '100%'; }
+window.addEventListener('resize', resetMaskLayerToScreen);

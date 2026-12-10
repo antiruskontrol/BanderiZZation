@@ -562,6 +562,7 @@ copyStatus.textContent = "Скопіюй команду з поля вище т�
     if (draftBox) { draftBox.remove(); draftBox = null; }
     isDrawing = false;
     fsWrap.style.display = "none";
+    if (document.fullscreenElement) { document.exitFullscreen().catch(() => {}); }
     syncMasksToMainStudio();
   }
 
