@@ -681,8 +681,7 @@ copyStatus.textContent = "Скопіюй команду з поля вище т�
     };
 
     try {
-      const getRes = await fetch(sbUrl + "/rest/v1/" + table + "?videoFileName=eq." + encodeURIComponent(fileName) + "&select=id,description", { headers });
-      const rows = await getRes.json();
+      let getRes = await fetch(sbUrl + "/rest/v1/" + table + "?videoFileName=eq." + encodeURIComponent(fileName) + "&select=id,description", { headers }); let rows = await getRes.json(); if (!rows || rows.length === 0) { const stem = fileName.replace(/\.[^.]+$/, "").slice(0, 28); getRes = await fetch(sbUrl + "/rest/v1/" + table + "?videoFileName=ilike." + encodeURIComponent("*" + stem + "*") + "&select=id,description", { headers }); rows = await getRes.json(); }
       if (!rows || rows.length === 0) throw new Error("Запис не знайдено в базі");
 
       const rec = rows[0];
