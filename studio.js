@@ -251,7 +251,7 @@ row.classList.add("active");
 resLabel.textContent = "Отримуємо потік: " + item.videoFileName + "...";
 currentFileName = item.videoFileName;
 try {
-const endpoint = new URL("https://banderizzation-backend." + "https://onrender.com");
+const endpoint = new URL("https://banderizzation-backend.onrender.com/api/video-url");
 endpoint.searchParams.set("file", item.videoFileName);
 const resp = await fetch(endpoint.toString());
 const data = await resp.json();
@@ -381,4 +381,5 @@ copyStatus.textContent = "Скопіюй команду з поля вище т�
 });
 });
 })();
+
 
