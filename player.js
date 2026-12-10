@@ -317,7 +317,7 @@ function start() {
         if (loadingOverlay) loadingOverlay.style.display = 'none';
 
         activeId = id;
-        iframe.src = secureUrl;
+        iframe.referrerPolicy = 'no-referrer'; iframe.src = secureUrl;
 
         emailInput.value = '';
         textInput.value = '';
