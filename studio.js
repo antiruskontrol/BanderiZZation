@@ -304,9 +304,7 @@ overlay.addEventListener("mousedown", (e) => {
       const wPct = parseFloat(temp.style.width);
       const hPct = parseFloat(temp.style.height);
       temp.remove();
-      if (wPct > 1 && hPct > 1) {
-        createBox(drawMode, label, xPct, yPct, wPct, hPct);
-      }
+      if (wPct > 1 && hPct > 1) { createBox(drawMode, label, xPct, yPct, wPct, hPct); } else { createBox(drawMode, label, Math.max(0, xPct - 5), Math.max(0, yPct - 4), 12, 9); }
       setDrawMode(null);
       if (copyStatus) copyStatus.textContent = "✅ Ділянку виділено! Можеш підправити краї або згенерувати команду.";
     };
@@ -434,5 +432,6 @@ copyStatus.textContent = "Скопіюй команду з поля вище т�
 });
 });
 })();
+
 
 
