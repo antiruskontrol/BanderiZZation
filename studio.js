@@ -702,8 +702,14 @@ w: parseFloat(ourEl.style.width),
 opacity: parseFloat(ourEl.style.opacity || 0.85)
 };
 }
-const payloadObj = { delogo: savedMasks, ourLogo: ourLogoCfg };
-const newDesc = (savedMasks.length === 0 && !ourLogoCfg)
+let finalMasks = Array.isArray(savedMasks) && savedMasks.length ? savedMasks : [];
+if (!finalMasks.length && studioOverlay) {
+  studioOverlay.querySelectorAll(".studio-box.delogo").forEach(b => {
+    finalMasks.push({ x: parseFloat(b.style.left), y: parseFloat(b.style.top), w: parseFloat(b.style.width), h: parseFloat(b.style.height) });
+  });
+}
+const payloadObj = { delogo: finalMasks, ourLogo: ourLogoCfg };
+const newDesc = (finalMasks.length === 0 && !ourLogoCfg)
 ? cleanDesc
 : (cleanDesc + "\n" + tagStart + JSON.stringify(payloadObj) + tagEnd).trim();
 const updRes = await fetch(sbUrl + "/rest/v1/" + table + "?id=eq." + rec.id, {
