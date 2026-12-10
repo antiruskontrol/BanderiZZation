@@ -543,5 +543,41 @@ setup();
 })();
 
 
-function resetMaskLayerToScreen() { const ml = document.getElementById('playerMasksLayer'); if (!ml) return; ml.style.left = '0'; ml.style.top = '0'; ml.style.width = '100%'; ml.style.height = '100%'; }
-window.addEventListener('resize', resetMaskLayerToScreen);
+
+
+;(function(){
+  function alignPlayerMask() {
+    const ml = document.getElementById('playerMasksLayer');
+    const ifr = document.getElementById('playerIframe');
+    if (!ml || !ifr || !ifr.parentElement) return;
+    const host = ifr.parentElement;
+    if (getComputedStyle(host).position === 'static') host.style.position = 'relative';
+    if (document.fullscreenElement === host) {
+      const hw = host.clientWidth, hh = host.clientHeight, ar = 4 / 3;
+      let rw = hw, rh = hh, rx = 0, ry = 0;
+      if (hw / hh > ar) { rw = hh * ar; rx = (hw - rw) / 2; }
+      else { rh = hw / ar; ry = (hh - rh) / 2; }
+      ml.style.left = rx + 'px'; ml.style.top = ry + 'px';
+      ml.style.width = rw + 'px'; ml.style.height = rh + 'px';
+    } else {
+      ml.style.left = '0'; ml.style.top = '0';
+      ml.style.width = '100%'; ml.style.height = '100%';
+    }
+    if (!host.querySelector('#crtCustomFsBtn')) {
+      const btn = document.createElement('button');
+      btn.id = 'crtCustomFsBtn';
+      btn.type = 'button';
+      btn.title = 'Fullscreen';
+      btn.textContent = '[ ]';
+      btn.style.cssText = 'position:absolute;right:10px;bottom:42px;z-index:10001;background:rgba(15,23,42,0.85);color:#fff;border:1px solid rgba(255,255,255,0.35);border-radius:6px;padding:4px 8px;cursor:pointer;font-weight:bold;';
+      btn.onclick = () => {
+        if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+        else if (host.requestFullscreen) host.requestFullscreen().catch(() => {});
+      };
+      host.appendChild(btn);
+    }
+  }
+  setInterval(alignPlayerMask, 400);
+  window.addEventListener('resize', alignPlayerMask);
+  document.addEventListener('fullscreenchange', () => setTimeout(alignPlayerMask, 50));
+})();
