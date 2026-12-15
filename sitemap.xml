@@ -1,44 +1,43 @@
-﻿<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://sitemaps.org">
   <url>
-    <loc>https://antiruskontrol.github.io/BanderiZZation/comments.html</loc>
-    <lastmod>2026-12-09</lastmod>
-    <changefreq>always</changefreq>
-    <priority>0.90</priority>
+    <loc>https://github.io/comments.html</loc>
+    <lastmod>2026-12-15</lastmod>
+    <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://antiruskontrol.github.io/BanderiZZation/donate.html</loc>
-    <lastmod>2026-12-09</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.85</priority>
+    <loc>https://github.io/donate.html</loc>
+    <lastmod>2026-12-15</lastmod>
+    <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://antiruskontrol.github.io/BanderiZZation/igroland.html</loc>
-    <lastmod>2026-12-09</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.80</priority>
+    <loc>https://github.io/igroland.html</loc>
+    <lastmod>2026-12-15</lastmod>
+    <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://antiruskontrol.github.io/BanderiZZation/</loc>
-    <lastmod>2026-12-09</lastmod>
-    <changefreq>always</changefreq>
-    <priority>1.00</priority>
-    <image:image>
-      <image:loc>https://antiruskontrol.github.io/BanderiZZation/banderizzation-ukrainske-kino-multfilmy-poster.webp</image:loc>
-      <image:title>BanderiZZation! Українське кіно та мультфільми</image:title>
-    </image:image>
+    <loc>https://github.io/</loc>
+    <lastmod>2026-12-15</lastmod>
+    <priority>1.0</priority>
   </url>
   <url>
-    <loc>https://antiruskontrol.github.io/BanderiZZation/kinoskop.html</loc>
-    <lastmod>2026-12-09</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.80</priority>
+    <loc>https://github.io/kinoskop.html</loc>
+    <lastmod>2026-12-15</lastmod>
+    <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://antiruskontrol.github.io/BanderiZZation/multoskop.html</loc>
-    <lastmod>2026-12-09</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.80</priority>
+    <loc>https://github.io/multoskop.html</loc>
+    <lastmod>2026-12-15</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://github.io/games/aerohockey_2027/</loc>
+    <lastmod>2026-12-15</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://github.io/games/retrotennis_2027/</loc>
+    <lastmod>2026-12-15</lastmod>
+    <priority>0.8</priority>
   </url>
 </urlset>
-
