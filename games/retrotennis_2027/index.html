@@ -1023,7 +1023,7 @@ function advanceSet() {
 // ============================================================
 // UPDATE
 // ============================================================
-function update() { if (window.updateCamera3D) window.updateCamera3D(); if (gameState === 'REPLAY' && window.stepReplay) { window.stepReplay(); return; }
+function update() { if (window.updateCamera3D) window.updateCamera3D(); if (gameState === 'REPLAY') return;
   if (gameState === 'MENU') return;
 
   if (announcement.timer > 0) announcement.timer--;
@@ -1491,6 +1491,7 @@ function frame(now) {
     update();
     accumulator -= STEP;
   }
+  if (gameState === 'REPLAY') { if (window.updateCamera3D) window.updateCamera3D(); if (window.stepReplay) window.stepReplay(); }
   render();
   requestAnimationFrame(frame);
 }

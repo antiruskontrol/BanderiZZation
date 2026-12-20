@@ -6,6 +6,18 @@
     AI_PRESETS.aggressor = { deadZone: 6,  aiAccel: 0.45, aiMaxSpeed: 3.8, shootChance: 0.75, jitter: 0 };
     AI_PRESETS.chaos     = { deadZone: 10, aiAccel: 0.40, aiMaxSpeed: 3.5, shootChance: 0.50, jitter: 0.22 };
   }
+    window.detectedRefreshRate = 60;
+  (function detectHz() {
+    let cnt = 0, t0 = performance.now();
+    function tick(now) {
+      cnt++;
+      if (now - t0 >= 500) {
+        const hz = Math.round((cnt * 1000) / (now - t0));
+        window.detectedRefreshRate = hz > 130 ? 144 : (hz > 95 ? 120 : (hz > 70 ? 75 : 60));
+      } else { requestAnimationFrame(tick); }
+    }
+    requestAnimationFrame(tick);
+  })();
   const cam = { rotX: 0, targetRotX: 0, rotZ: 0, targetRotZ: 0, panX: 0, targetPanX: 0, panY: 0, targetPanY: 0, userZoom: 1, targetUserZoom: 1, dirZoomMul: 1, targetDirZoomMul: 1, dragMode: null, lx: 0, ly: 0, manualUntil: 0, smoothBallX: 0, smoothBallY: 0, smoothSpeed: 5 };
   const dirState = { mode: 'off', timer: 0, shot: 'follow', orbitDir: 1 };
   const telemetry = { matchFrames: 0, rallyFrames: 0, maxRallyFrames: 0, lastScoreSum: 0, curSpeed: 0, maxSpeed: 0, p1Pts: 0, p2Pts: 0, p1Sets: 0, p2Sets: 0, setNum: 1, serveSide: 'p1', savedThisMatch: false };
@@ -207,7 +219,7 @@ vp.appendChild(tvBadge);
 let fsExitHint = document.getElementById('fsExitHint');
 if (vp && !fsExitHint) {
 fsExitHint = document.createElement('div'); fsExitHint.id = 'fsExitHint';
-fsExitHint.style.cssText = 'position:absolute; bottom:14px; right:18px; z-index:20; pointer-events:none; font-family:monospace; font-size:11px; padding:3px 8px; border-radius:4px; background:rgba(0,0,0,0.65); border:1px solid rgba(255,255,255,0.25); color:rgba(255,255,255,0.75); display:none;';
+fsExitHint.style.cssText = 'position:absolute; top:56px; right:18px; z-index:20; pointer-events:none; font-family:monospace; font-size:11px; padding:3px 8px; border-radius:4px; background:rgba(0,0,0,0.65); border:1px solid rgba(255,255,255,0.25); color:rgba(255,255,255,0.75); display:none;';
 fsExitHint.textContent = 'F: \u0412\u0438\u0445\u0456\u0434 \u00b7 \u041b\u041a\u041c: \u041f\u0430\u043d \u00b7 Shift+\u041a\u043e\u043b\u0435\u0441\u043e: \u0417\u0443\u043c \u00b7 \u041f\u041a\u041c: 3D \u00b7 R: \u0421\u043a\u0438\u043d\u0443\u0442\u0438';
 vp.appendChild(fsExitHint);
 }
@@ -349,7 +361,7 @@ vp.addEventListener('wheel', function(e) { e.preventDefault(); const d = Math.si
 vp.addEventListener('contextmenu', function(e) { e.preventDefault(); });
 vp.addEventListener('mousedown', function(e) { if (e.button === 0 && !e.ctrlKey) { cam.dragMode = 'pan'; cam.lx = e.clientX; cam.ly = e.clientY; vp.style.cursor = 'grabbing'; cam.manualUntil = performance.now() + 3500; } else if (e.button === 2 || (e.button === 0 && e.ctrlKey)) { cam.dragMode = 'rot'; cam.lx = e.clientX; cam.ly = e.clientY; cam.manualUntil = performance.now() + 4000; } });
 }
-window.addEventListener('mousemove', function(e) { if (!cam.dragMode) return; const dx = e.clientX - cam.lx, dy = e.clientY - cam.ly; cam.lx = e.clientX; cam.ly = e.clientY; if (cam.dragMode === 'pan') { cam.manualUntil = performance.now() + 3500; cam.targetPanX = Math.max(-700, Math.min(700, cam.targetPanX + dx)); cam.targetPanY = Math.max(-500, Math.min(500, cam.targetPanY + dy)); } else if (cam.dragMode === 'rot') { cam.manualUntil = performance.now() + 4000; cam.targetRotZ += dx * 0.45; cam.targetRotX = Math.max(0, Math.min(78, cam.targetRotX - dy * 0.4)); } });
+window.addEventListener('blur', function() { cam.dragMode = null; if (vp) vp.style.cursor = 'grab'; }); window.addEventListener('mousemove', function(e) { if (!cam.dragMode) return; if (e.buttons === 0) { cam.dragMode = null; if (vp) vp.style.cursor = 'grab'; return; } const dx = e.clientX - cam.lx, dy = e.clientY - cam.ly; cam.lx = e.clientX; cam.ly = e.clientY; if (cam.dragMode === 'pan') { cam.manualUntil = performance.now() + 3500; cam.targetPanX = Math.max(-700, Math.min(700, cam.targetPanX + dx)); cam.targetPanY = Math.max(-500, Math.min(500, cam.targetPanY + dy)); } else if (cam.dragMode === 'rot') { cam.manualUntil = performance.now() + 4000; cam.targetRotZ += dx * 0.45; cam.targetRotX = Math.max(0, Math.min(78, cam.targetRotX - dy * 0.4)); } });
 window.addEventListener('mouseup', function() { cam.dragMode = null; if (vp) vp.style.cursor = 'grab'; });
 document.getElementById('cam2dBtn').onclick = function() { setCam(0, 0, 1.0, true, true); };
 document.getElementById('cam3dBtn').onclick = function() { setCam(48, 0, 1.0, true, true); };
@@ -395,8 +407,43 @@ if (Math.abs(diff) > dz) p.vy += Math.sign(diff) * acc; else p.vy *= 0.75;
 p.vy *= FRICTION; p.vy = Math.max(-maxS, Math.min(maxS, p.vy)); p.y = Math.max(0, Math.min(HEIGHT - p.h, p.y + p.vy));
 if (p.ammo > 0 && p.laserCooldown <= 0) { botShootTimers[side]--; if (botShootTimers[side] <= 0) { if (Math.random() < pr.shootChance * (0.4 + lvl * 0.6)) fireLaser(side); botShootTimers[side] = Math.max(25, 90 - lvl * 55 + Math.random() * 40); } }
 }
-const rec = { frames: new Array(), idx: 0, spd: 1, acc: 0, isRec: false, mr: null, chunks: new Array() };
-window.runBot1AndRecord = function() {
+const rec = { frames: new Array(), idx: 0, spd: 1, acc: 0, lastTick: 0, stepMul: 1, isRec: false, mr: null, chunks: new Array() };
+  // Захист від "паралельної" вертикальної траєкторії (5 відскоків від бортів підряд -> м'який вихід із циклу)
+  function guardParallelBalls() {
+    if (!Array.isArray(balls) || gameState !== 'PLAYING') return;
+    for (let i = 0; i < balls.length; i++) {
+      const b = balls.at(i);
+      if (!b || typeof b.vx !== 'number' || typeof b.vy !== 'number') continue;
+      const spd = Math.hypot(b.vx, b.vy);
+      if (spd < 0.5) continue;
+      const curSignY = Math.sign(b.vy);
+      if (typeof b._lastSignY === 'number' && curSignY !== 0 && curSignY !== b._lastSignY) {
+        // Відбувся відскок від верхнього чи нижнього борту
+        if (Math.abs(b.vx) < 2.25) {
+          b._wallLoopCount = (b._wallLoopCount || 0) + 1;
+          if (b._wallLoopCount >= 5) {
+            b._wallLoopCount = 0;
+            // Обираємо безпечний напрямок по X (якщо м'яч біля краю — штовхаємо в центр, інакше зберігаємо поточний знак)
+            let dirX = Math.sign(b.vx);
+            if (dirX === 0 || b.x < 120) dirX = 1;
+            else if (b.x > WIDTH - 120) dirX = -1;
+            const targetVx = Math.min(spd * 0.62, Math.max(3.3, Math.abs(b.vx) + 1.65));
+            const newVyMag = Math.sqrt(Math.max(1.0, spd * spd - targetVx * targetVx));
+            b.vx = dirX * targetVx;
+            b.vy = curSignY * newVyMag;
+            if (typeof spawnParticles === 'function') spawnParticles(b.x, b.y, '#ffee00', 8);
+          }
+        } else {
+          b._wallLoopCount = 0;
+        }
+      } else if (Math.abs(b.vx) >= 2.25) {
+        b._wallLoopCount = 0;
+      }
+      if (curSignY !== 0) b._lastSignY = curSignY;
+    }
+  }
+  window.runBot1AndRecord = function() {
+    guardParallelBalls();
     if (Array.isArray(balls) && balls.length > 5) { balls.length = 5; }
 if (match.mode === '0p') { boostBotAI('p1', settings.ai1Preset, settings.ai1Level); boostBotAI('p2', settings.aiPreset, settings.aiLevel); }
 else if (match.mode === '1p') { boostBotAI('p2', settings.aiPreset, settings.aiLevel); }
@@ -413,11 +460,11 @@ telemetry.p1Sets = match.p1Sets; telemetry.p2Sets = match.p2Sets;
 telemetry.setNum = match.setNumber; telemetry.serveSide = match.server;
 updateTelemetryUI(!!telemetry.forceScoreSync); telemetry.forceScoreSync = false;
 if (rec.frames.length < 18000) {
-rec.frames.push({ p1y: Math.round(paddles.p1.y), p1h: Math.round(paddles.p1.h), p2y: Math.round(paddles.p2.y), p2h: Math.round(paddles.p2.h), b: balls.map(function(b) { return { x: Math.round(b.x), y: Math.round(b.y), s: +(Math.hypot(b.vx || 0, b.vy || 0) * (b.speedMod || 1)).toFixed(1) }; }), l: lasers.map(function(l) { return { x: Math.round(l.x), y: Math.round(l.y), m: l.mode }; }), p1p: telemetry.p1Pts, p2p: telemetry.p2Pts, p1s: telemetry.p1Sets, p2s: telemetry.p2Sets, sn: telemetry.setNum, sv: telemetry.serveSide, mf: telemetry.matchFrames, rf: telemetry.rallyFrames, cs: +telemetry.curSpeed.toFixed(2), ms: +telemetry.maxSpeed.toFixed(2) });
+rec.frames.push({ p1y: +paddles.p1.y.toFixed(2), p1h: Math.round(paddles.p1.h), p2y: +paddles.p2.y.toFixed(2), p2h: Math.round(paddles.p2.h), b: balls.map(function(b) { return { x: +b.x.toFixed(2), y: +b.y.toFixed(2), s: +(Math.hypot(b.vx || 0, b.vy || 0) * (b.speedMod || 1)).toFixed(1) }; }), l: lasers.map(function(l) { return { x: Math.round(l.x), y: Math.round(l.y), m: l.mode }; }), p1p: telemetry.p1Pts, p2p: telemetry.p2Pts, p1s: telemetry.p1Sets, p2s: telemetry.p2Sets, sn: telemetry.setNum, sv: telemetry.serveSide, mf: telemetry.matchFrames, rf: telemetry.rallyFrames, cs: +telemetry.curSpeed.toFixed(2), ms: +telemetry.maxSpeed.toFixed(2) });
 }
 };
-function startReplayMode() { if (!rec.frames.length) return; rec.idx = 0; rec.spd = 1; rec.acc = 0; gameState = 'REPLAY'; replayBar.classList.add('visible'); const sb = document.getElementById('replaySpeedBtn'); sb.style.display = 'inline-block'; sb.textContent = '1x'; const sc = document.getElementById('replayScrubber'); if (sc) { sc.max = Math.max(1, rec.frames.length - 1); sc.value = 0; } if (dirState.mode === 'off' && cam.targetRotX === 0) { dirState.mode = 'tv'; updateAiCamBtn(); } renderFrameAt(0); }
-window.onMatchStarted = function() { replayBar.classList.remove('visible'); rec.frames = new Array(); telemetry.matchFrames = 0; telemetry.rallyFrames = 0; telemetry.maxRallyFrames = 0; telemetry.lastScoreSum = 0; telemetry.curSpeed = 0; telemetry.maxSpeed = 0; telemetry.savedThisMatch = false; telemetry.p1Pts = 0; telemetry.p2Pts = 0
+function startReplayMode() { if (!rec.frames.length) return; rec.idx = 0; rec.spd = 1; rec.acc = 0; rec.lastTick = performance.now(); gameState = 'REPLAY'; replayBar.classList.add('visible'); const sb = document.getElementById('replaySpeedBtn'); sb.style.display = 'inline-block'; sb.textContent = '1x'; const sc = document.getElementById('replayScrubber'); if (sc) { sc.max = Math.max(1, rec.frames.length - 1); sc.value = 0; } if (dirState.mode === 'off' && cam.targetRotX === 0) { dirState.mode = 'tv'; updateAiCamBtn(); } renderFrameAt(0); }
+window.onMatchStarted = function() { replayBar.classList.remove('visible'); rec.frames = new Array(); rec.stepMul = 1; telemetry.matchFrames = 0; telemetry.rallyFrames = 0; telemetry.maxRallyFrames = 0; telemetry.lastScoreSum = 0; telemetry.curSpeed = 0; telemetry.maxSpeed = 0; telemetry.savedThisMatch = false; telemetry.p1Pts = 0; telemetry.p2Pts = 0
 ; telemetry.p1Sets = 0; telemetry.p2Sets = 0; telemetry.setNum = 1; telemetry.serveSide = match.server || 'p1'; updateTelemetryUI(true); if (match.mode === '0p' && dirState.mode === 'off') { dirState.mode = 'tv'; updateAiCamBtn(); } };
 window.onMatchFinished = function() { if (telemetry.rallyFrames > telemetry.maxRallyFrames) telemetry.maxRallyFrames = telemetry.rallyFrames; recordCompletedMatchToDB(rec.frames); replayBar.classList.add('visible'); document.getElementById('replaySpeedBtn').style.display = 'none'; };
 function renderFrameAt(idx) {
@@ -432,7 +479,7 @@ scoreEl.textContent = p1p + ' : ' + p2p;
 telemetry.p1Pts = p1p; telemetry.p2Pts = p2p; telemetry.p1Sets = p1s; telemetry.p2Sets = p2s; telemetry.setNum = sn; telemetry.serveSide = f.sv || 'p1';
 if (typeof f.mf === 'number') { telemetry.matchFrames = f.mf; telemetry.rallyFrames = f.rf || 0; telemetry.curSpeed = f.cs || 0; telemetry.maxSpeed = f.ms || 0; }
 updateTelemetryUI(true);
-const c = Math.floor(idx / 60), t = Math.floor(rec.frames.length / 60);
+const fpsDiv = 60 / (rec.stepMul || 1); const c = Math.floor(idx / fpsDiv), t = Math.floor(rec.frames.length / fpsDiv);
 statusEl.textContent = 'REPLAY \u00b7 \u0421\u0435\u0442 ' + sn + '/3 \u00b7 \u0421\u0435\u0442\u0438: ' + p1s + '\u2013' + p2s + ' [' + c + 's / ' + t + 's]';
 const sc = document.getElementById('replayScrubber'), lb = document.getElementById('replayTimeLabel'); if (sc) sc.value = idx; if (lb) lb.textContent = c + 's / ' + t + 's';
 }
@@ -473,7 +520,7 @@ playBtn.textContent = '\u25b6 \u0414\u0438\u0432\u0438\u0442\u0438\u0441\u044c';
 playBtn.onclick = function() {
 const unpacked = unpackStoredFrames(item.replay);
 if (!unpacked.length) return;
-rec.frames = unpacked;
+rec.frames = unpacked; rec.stepMul = 2;
 if (typeof item.hue === 'number' && typeof updateColors === 'function') updateColors(item.hue);
 if (item.mode) match.mode = item.mode;
 document.getElementById('recordsModal').classList.remove('open');
@@ -487,10 +534,22 @@ tr.appendChild(tdAct); tb.appendChild(tr);
 }
 }
 function openRecordsModal() { renderRecordsModal(); const m = document.getElementById('recordsModal'); if (m) m.classList.add('open'); }
-window.stepReplay = function() { if (!rec.frames.length) return; if (rec.spd > 0) { rec.acc += rec.spd; let g = 0; while (rec.acc >= 1 && g < 4) { rec.idx = (rec.idx + 1) % rec.frames.length; rec.acc -= 1; g++; } } renderFrameAt(rec.idx); };
+window.stepReplay = function() {
+    if (!rec.frames.length) return;
+    if (rec.spd > 0) {
+      const hzRatio = (window.detectedRefreshRate || 60) / 60;
+      const step = (rec.spd / (rec.stepMul || 1)) / hzRatio;
+      rec.acc += step;
+      while (rec.acc >= 1) {
+        rec.idx = (rec.idx + 1) % rec.frames.length;
+        rec.acc -= 1;
+      }
+    }
+    renderFrameAt(rec.idx, rec.spd > 0 ? rec.acc : 0);
+  };
 const ib = document.getElementById('instantReplayBtn'); if (ib) ib.onclick = startReplayMode; document.getElementById('watchReplayBtn').onclick = startReplayMode;
-const se = document.getElementById('replayScrubber'); if (se) se.oninput = function() { rec.spd = 0; document.getElementById('replaySpeedBtn').textContent = 'PAUSE'; rec.idx = +se.value; renderFrameAt(rec.idx); };
-document.getElementById('replaySpeedBtn').onclick = function(e) { const seq = new Array(1, 2, 0.5, 0); rec.spd = seq.at((seq.indexOf(rec.spd) + 1) % seq.length); e.target.textContent = rec.spd === 0 ? 'PAUSE' : (rec.spd + 'x'); };
+const se = document.getElementById('replayScrubber'); if (se) se.oninput = function() { rec.spd = 0; document.getElementById('replaySpeedBtn').textContent = 'PAUSE'; rec.idx = +se.value; renderFrameAt(rec.idx, rec.spd > 0 ? rec.acc : 0); };
+document.getElementById('replaySpeedBtn').onclick = function(e) { const seq = new Array(1, 2, 0.5, 0); rec.spd = seq.at((seq.indexOf(rec.spd) + 1) % seq.length); rec.lastTick = performance.now(); e.target.textContent = rec.spd === 0 ? 'PAUSE' : (rec.spd + 'x'); };
 const dvb = document.getElementById('downloadVideoBtn'); dvb.textContent = 'REC (.webm)'; dvb.onclick = function() { if (gameState !== 'REPLAY') startReplayMode(); if (rec.isRec) { if (rec.mr && rec.mr.state !== 'inactive') rec.mr.stop(); rec.isRec = false; dvb.textContent = 'REC (.webm)'; return; } try { rec.chunks = new Array(); const st = canvas.captureStream(30); rec.mr = new MediaRecorder(st, { mimeType: 'video/webm' }); rec.mr.ondataavailable = function(e) { if (e.data && e.data.size > 0) rec.chunks.push(e.data); }; rec.mr.onstop = function() { const url = URL.createObjectURL(new Blob(rec.chunks, { type: 'video/webm' })); const a = document.createElement('a'); a.href = url; a.download = 'retro_tennis_' + Date.now() + '.webm'; a.click(); }; rec.mr.start(); rec.isRec = true; dvb.textContent = 'STOP & SAVE'; } catch (e) {} };
 document.getElementById('downloadJsonBtn').onclick = function() { if (!rec.frames.length) return; const url = URL.createObjectURL(new Blob([JSON.stringify({ frames: rec.frames })], { type: 'application/json' })); const a = document.createElement('a'); a.href = url; a.download = 'retro_tennis_3d_' + Date.now() + '.json'; a.click(); };
 document.getElementById('loadReplayFile').onchange = function(e) { const f = e.target.files.item(0); if (!f) return; const r = new FileReader(); r.onload = function() { const d = JSON.parse(r.result); if (d.frames && d.frames.length) { rec.frames = d.frames; menuEl.classList.add('hidden'); startReplayMode(); } }; r.readAsText(f); };
