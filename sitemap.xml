@@ -1,42 +1,52 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://sitemaps.org">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
+   <url>
+    <loc>https://antiruskontrol.github.io/BanderiZZation/</loc>
+    <lastmod>2026-12-22</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>1.0</priority>
+    <image:image>
+      <image:loc>https://antiruskontrol.github.io/BanderiZZation/banderizzation-ukrainske-kino-multfilmy-poster.webp</image:loc>
+    </image:image>
+  </url>
   <url>
-    <loc>https://github.io/comments.html</loc>
+    <loc>https://antiruskontrol.github.io/BanderiZZation/comments.html</loc>
     <lastmod>2026-12-15</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://github.io/donate.html</loc>
+    <loc>https:////antiruskontrol.github.io/BanderiZZation/donate.html</loc>
     <lastmod>2026-12-15</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://github.io/igroland.html</loc>
+    <loc>https:///antiruskontrol.github.io/BanderiZZation/igroland.html</loc>
     <lastmod>2026-12-15</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://github.io/</loc>
+    <loc>https:////antiruskontrol.github.io/BanderiZZation/</loc>
     <lastmod>2026-12-15</lastmod>
     <priority>1.0</priority>
   </url>
   <url>
-    <loc>https://github.io/kinoskop.html</loc>
+    <loc>https:///antiruskontrol.github.io/BanderiZZation/kinoskop.html</loc>
     <lastmod>2026-12-15</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://github.io/multoskop.html</loc>
+    <loc>https:////antiruskontrol.github.io/BanderiZZation/multoskop.html</loc>
     <lastmod>2026-12-15</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://github.io/games/aerohockey_2027/</loc>
+    <loc>https:////antiruskontrol.github.io/BanderiZZation/games/aerohockey_2027/</loc>
     <lastmod>2026-12-15</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://github.io/games/retrotennis_2027/</loc>
+    <loc>https:////antiruskontrol.github.io/BanderiZZation/games/retrotennis_2027/</loc>
     <lastmod>2026-12-15</lastmod>
     <priority>0.8</priority>
   </url>
