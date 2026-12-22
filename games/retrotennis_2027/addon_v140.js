@@ -419,7 +419,7 @@ const rec = { frames: new Array(), idx: 0, spd: 1, acc: 0, lastTick: 0, stepMul:
       const curSignY = Math.sign(b.vy);
       if (typeof b._lastSignY === 'number' && curSignY !== 0 && curSignY !== b._lastSignY) {
         // Відбувся відскок від верхнього чи нижнього борту
-        if (Math.abs(b.vx) < 2.25) {
+        if (Math.abs(b.vx) < 1.35) {
           b._wallLoopCount = (b._wallLoopCount || 0) + 1;
           if (b._wallLoopCount >= 5) {
             b._wallLoopCount = 0;
@@ -427,7 +427,7 @@ const rec = { frames: new Array(), idx: 0, spd: 1, acc: 0, lastTick: 0, stepMul:
             let dirX = Math.sign(b.vx);
             if (dirX === 0 || b.x < 120) dirX = 1;
             else if (b.x > WIDTH - 120) dirX = -1;
-            const targetVx = Math.min(spd * 0.62, Math.max(3.3, Math.abs(b.vx) + 1.65));
+            const targetVx = Math.min(spd * 0.42, Math.max(1.85, Math.abs(b.vx) + 0.85));
             const newVyMag = Math.sqrt(Math.max(1.0, spd * spd - targetVx * targetVx));
             b.vx = dirX * targetVx;
             b.vy = curSignY * newVyMag;
@@ -436,7 +436,7 @@ const rec = { frames: new Array(), idx: 0, spd: 1, acc: 0, lastTick: 0, stepMul:
         } else {
           b._wallLoopCount = 0;
         }
-      } else if (Math.abs(b.vx) >= 2.25) {
+      } else if (Math.abs(b.vx) >= 1.35) {
         b._wallLoopCount = 0;
       }
       if (curSignY !== 0) b._lastSignY = curSignY;
